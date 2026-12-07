@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../theme/tokens.dart';
 
-/// Logger letters only (no +/−). Maps to `drink_entries.grade` 5..1.
+/// Logger letters only (no +/−). Maps to `drink_entries.grade` 5..0.
 enum LetterGrade {
   s(5, 'S'),
   a(4, 'A'),
   b(3, 'B'),
   c(2, 'C'),
-  d(1, 'D');
+  d(1, 'D'),
+  f(0, 'F');
 
   const LetterGrade(this.points, this.letter);
   final int points;
@@ -20,6 +21,7 @@ enum LetterGrade {
     3 => LetterGrade.b,
     2 => LetterGrade.c,
     1 => LetterGrade.d,
+    0 => LetterGrade.f,
     _ => null,
   };
 
@@ -31,12 +33,18 @@ enum LetterGrade {
       'B' => LetterGrade.b,
       'C' => LetterGrade.c,
       'D' => LetterGrade.d,
+      'F' => LetterGrade.f,
       _ => null,
     };
   }
 }
 
-/// Aggregate display including +/−. No S+ / S−.
+/// Tap again on a selected optional chip to skip (null, not F).
+LetterGrade? toggleLetterGrade(LetterGrade? selected, LetterGrade tapped) {
+  return selected == tapped ? null : tapped;
+}
+
+/// Aggregate display including +/−. No S+ / S−. F has no +/−.
 enum AggregateBand {
   s('S'),
   aPlus('A+'),
@@ -50,13 +58,15 @@ enum AggregateBand {
   cMinus('C−'),
   dPlus('D+'),
   d('D'),
-  dMinus('D−');
+  dMinus('D−'),
+  f('F');
 
   const AggregateBand(this.label);
   final String label;
 }
 
 /// Lower bound inclusive, upper exclusive, except S includes 5.0.
+/// S–D bands unchanged. D− floor is 0.7 so F covers averages near 0.
 AggregateBand? bandForAverage(double? avg) {
   if (avg == null) return null;
   if (avg >= 4.7) return AggregateBand.s;
@@ -71,7 +81,8 @@ AggregateBand? bandForAverage(double? avg) {
   if (avg >= 1.7) return AggregateBand.cMinus;
   if (avg >= 1.3) return AggregateBand.dPlus;
   if (avg >= 1.0) return AggregateBand.d;
-  if (avg >= 0.0) return AggregateBand.dMinus;
+  if (avg >= 0.7) return AggregateBand.dMinus;
+  if (avg >= 0.0) return AggregateBand.f;
   return null;
 }
 
@@ -105,6 +116,7 @@ AggregateBand? bandForAverage(double? avg) {
           : minus
           ? (AppColors.gradeDMinus, Colors.white)
           : (AppColors.gradeD, Colors.white),
+    'F' => (AppColors.gradeF, Colors.white),
     _ => (AppColors.seed, AppColors.boba),
   };
 }

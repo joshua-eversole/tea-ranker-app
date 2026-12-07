@@ -23,6 +23,8 @@ abstract final class AppColors {
   static const gradeDPlus = Color(0xFFE53935);
   static const gradeD = Color(0xFFC62828);
   static const gradeDMinus = Color(0xFF8E0000);
+  /// Darker than D−; white letter still reads on cream.
+  static const gradeF = Color(0xFF4A0000);
 }
 
 abstract final class AppRadii {

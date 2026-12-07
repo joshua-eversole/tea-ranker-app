@@ -128,6 +128,10 @@ Then paste [`supabase/shop_brands_tint_home.sql`](supabase/shop_brands_tint_home
 
 Then paste [`supabase/shop_brands_tint_strength.sql`](supabase/shop_brands_tint_strength.sql) if the column is missing: `shop_brands.tint_strength` (0–100). Then paste [`supabase/shop_brands_tint_strength_default_75.sql`](supabase/shop_brands_tint_strength_default_75.sql): default **75**; rows still at **40** (old default) become 75; custom values stay. No `service_role`. Does not wipe Joshua’s log.
 
+## Grade F + subratings SQL (Supabase)
+
+Paste [`supabase/drink_entries_grade_f_subratings.sql`](supabase/drink_entries_grade_f_subratings.sql) in the SQL editor (project owner) so the logger can store **F** (`grade` 0 / `overall_grade` `F`) and four optional subratings (`rating_tea`, `rating_toppings`, `rating_taste`, `rating_price`). Additive check constraints 0–5 or null. Existing overall 1–5 rows stay; subratings stay null until you set them. Skip a row in the app writes null, not F. No `service_role`. Does not wipe Joshua’s log.
+
 ## Fixed sugar / ice SQL (Supabase)
 
 Paste [`supabase/drink_entries_nullable_sugar_ice.sql`](supabase/drink_entries_nullable_sugar_ice.sql) in the SQL editor (project owner) so **Fixed** on the logger can store unassigned sugar/ice. Additive: drops `NOT NULL` on `drink_entries.sugar_level` / `ice_level` and allows null or 0–100 in steps of 10. Existing rows stay. No `service_role`. Does not wipe Joshua’s log.
