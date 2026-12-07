@@ -63,6 +63,10 @@ void main() {
     expect(payload['tea_name'], 'Oolong');
     expect(payload['grade'], 4);
     expect(payload['overall_grade'], 'A');
+    expect(payload['rating_tea'], isNull);
+    expect(payload['rating_toppings'], isNull);
+    expect(payload['rating_taste'], isNull);
+    expect(payload['rating_price'], isNull);
     expect(payload['notes'], 'toasted');
     expect(
       payload['logged_at'],

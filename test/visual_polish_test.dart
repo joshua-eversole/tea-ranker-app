@@ -54,6 +54,10 @@ void main() {
       Color.lerp(AppColors.cream, AppColors.gradeS, kGradeWashMix),
     );
     expect(
+      gradeWash('F'),
+      Color.lerp(AppColors.cream, AppColors.gradeF, kGradeWashMix),
+    );
+    expect(
       gradeWash(null),
       Color.lerp(AppColors.cream, AppColors.seed, kGradeWashMix),
     );

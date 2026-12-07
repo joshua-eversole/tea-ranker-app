@@ -16,6 +16,7 @@ import '../widgets/shop_name_field.dart';
 import '../widgets/new_catalog_dialogs.dart';
 import '../widgets/tea_type_chip.dart';
 import '../widgets/topping_chip.dart';
+import '../widgets/grade_picker.dart';
 import '../widgets/with_companions_line.dart';
 
 String drinkLoggerTitle({required bool editing}) =>
@@ -83,6 +84,10 @@ class _DrinkLoggerScreenState extends State<DrinkLoggerScreen> {
   bool _defaultsApplied = false;
   bool _touchedLevels = false;
   LetterGrade? _grade;
+  LetterGrade? _ratingTea;
+  LetterGrade? _ratingToppings;
+  LetterGrade? _ratingTaste;
+  LetterGrade? _ratingPrice;
   final _selected = <String>{};
   bool _saving = false;
   String? _banner;
@@ -167,6 +172,10 @@ class _DrinkLoggerScreenState extends State<DrinkLoggerScreen> {
     _sugar = snapPercent(entry.sugarLevel ?? 50).toDouble();
     _ice = snapPercent(entry.iceLevel ?? 50).toDouble();
     _grade = entry.letter;
+    _ratingTea = entry.teaRating;
+    _ratingToppings = entry.toppingsRating;
+    _ratingTaste = entry.tasteRating;
+    _ratingPrice = entry.priceRating;
     _selected
       ..clear()
       ..addAll(entry.toppings.map((t) => t.id));
@@ -383,6 +392,10 @@ class _DrinkLoggerScreenState extends State<DrinkLoggerScreen> {
           teaTypeNote: _teaTypeNote.text,
           selectedToppings: selectedRows,
           grade: _grade!,
+          ratingTea: _ratingTea,
+          ratingToppings: _ratingToppings,
+          ratingTaste: _ratingTaste,
+          ratingPrice: _ratingPrice,
           notes: _notes.text,
           companionUserIds: _companionIds.toList(),
         );
@@ -401,6 +414,10 @@ class _DrinkLoggerScreenState extends State<DrinkLoggerScreen> {
           teaTypeNote: _teaTypeNote.text,
           selectedToppings: selectedRows,
           grade: _grade!,
+          ratingTea: _ratingTea,
+          ratingToppings: _ratingToppings,
+          ratingTaste: _ratingTaste,
+          ratingPrice: _ratingPrice,
           notes: _notes.text,
           companionUserIds: _companionIds.toList(),
           hangoutPrefill: widget.hangoutPrefill,
@@ -688,9 +705,29 @@ class _DrinkLoggerScreenState extends State<DrinkLoggerScreen> {
                           style: TextStyle(fontWeight: FontWeight.w600),
                         ),
                         const SizedBox(height: 10),
-                        _GradeSegments(
+                        GradeSegments(
                           selected: _grade,
                           onPick: (g) => setState(() => _grade = g),
+                        ),
+                        SubratingBlock(
+                          tea: _ratingTea,
+                          toppings: _ratingToppings,
+                          taste: _ratingTaste,
+                          price: _ratingPrice,
+                          onChanged: (kind, value) {
+                            setState(() {
+                              switch (kind) {
+                                case SubratingKind.tea:
+                                  _ratingTea = value;
+                                case SubratingKind.toppings:
+                                  _ratingToppings = value;
+                                case SubratingKind.taste:
+                                  _ratingTaste = value;
+                                case SubratingKind.price:
+                                  _ratingPrice = value;
+                              }
+                            });
+                          },
                         ),
                       ],
                     ),
@@ -764,56 +801,6 @@ class _Section extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
         child: child,
       ),
-    );
-  }
-}
-
-class _GradeSegments extends StatelessWidget {
-  const _GradeSegments({required this.selected, required this.onPick});
-  final LetterGrade? selected;
-  final ValueChanged<LetterGrade> onPick;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        for (final g in LetterGrade.values)
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 3),
-              child: AspectRatio(
-                aspectRatio: 1,
-                child: Material(
-                  color: colorsForMark(g.letter).$1,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    side: BorderSide(
-                      color: selected == g
-                          ? AppColors.boba
-                          : Colors.transparent,
-                      width: 3,
-                    ),
-                  ),
-                  child: InkWell(
-                    onTap: () => onPick(g),
-                    child: Center(
-                      child: Text(
-                        g.letter,
-                        style: TextStyle(
-                          fontFamily: 'Nunito',
-                          fontWeight: FontWeight.w800,
-                          fontSize: 18,
-                          color: colorsForMark(g.letter).$2,
-                          height: 1,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-      ],
     );
   }
 }

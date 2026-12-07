@@ -212,6 +212,10 @@ class DrinkEntryRow {
     this.shop,
     this.toppings = const [],
     this.companions = const [],
+    this.ratingTea,
+    this.ratingToppings,
+    this.ratingTaste,
+    this.ratingPrice,
   });
 
   final String id;
@@ -235,6 +239,21 @@ class DrinkEntryRow {
   final ShopRow? shop;
   final List<ToppingRow> toppings;
   final List<DrinkCompanionView> companions;
+
+  /// Optional subratings 0–5. Null = skipped (not F).
+  final int? ratingTea;
+  final int? ratingToppings;
+  final int? ratingTaste;
+  final int? ratingPrice;
+
+  LetterGrade? get teaRating =>
+      ratingTea == null ? null : LetterGrade.fromPoints(ratingTea!);
+  LetterGrade? get toppingsRating =>
+      ratingToppings == null ? null : LetterGrade.fromPoints(ratingToppings!);
+  LetterGrade? get tasteRating =>
+      ratingTaste == null ? null : LetterGrade.fromPoints(ratingTaste!);
+  LetterGrade? get priceRating =>
+      ratingPrice == null ? null : LetterGrade.fromPoints(ratingPrice!);
 
   LetterGrade? get letter {
     if (grade != null) return LetterGrade.fromPoints(grade!);
@@ -290,6 +309,10 @@ class DrinkEntryRow {
       teaType: teaType,
       shop: shop,
       toppings: toppings,
+      ratingTea: (map['rating_tea'] as num?)?.toInt(),
+      ratingToppings: (map['rating_toppings'] as num?)?.toInt(),
+      ratingTaste: (map['rating_taste'] as num?)?.toInt(),
+      ratingPrice: (map['rating_price'] as num?)?.toInt(),
     );
   }
 
@@ -321,6 +344,10 @@ class DrinkEntryRow {
       shop: shop ?? this.shop,
       toppings: toppings ?? this.toppings,
       companions: companions ?? this.companions,
+      ratingTea: ratingTea,
+      ratingToppings: ratingToppings,
+      ratingTaste: ratingTaste,
+      ratingPrice: ratingPrice,
     );
   }
 }

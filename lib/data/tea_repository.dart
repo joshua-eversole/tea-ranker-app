@@ -592,6 +592,10 @@ class TeaRepository extends ChangeNotifier {
     String? teaTypeNote,
     required List<ToppingRow> selectedToppings,
     required LetterGrade grade,
+    LetterGrade? ratingTea,
+    LetterGrade? ratingToppings,
+    LetterGrade? ratingTaste,
+    LetterGrade? ratingPrice,
     required String? notes,
     List<String> companionUserIds = const [],
     HangoutLogPrefill? hangoutPrefill,
@@ -617,6 +621,10 @@ class TeaRepository extends ChangeNotifier {
         teaTypeNote: teaTypeNote,
         price: price,
         grade: grade,
+        ratingTea: ratingTea,
+        ratingToppings: ratingToppings,
+        ratingTaste: ratingTaste,
+        ratingPrice: ratingPrice,
         notes: notes,
         localDay: localDay,
       ),
@@ -633,7 +641,11 @@ class TeaRepository extends ChangeNotifier {
       insertPayload
         ..remove('hangout_id')
         ..remove('tea_type_id')
-        ..remove('tea_type_note');
+        ..remove('tea_type_note')
+        ..remove('rating_tea')
+        ..remove('rating_toppings')
+        ..remove('rating_taste')
+        ..remove('rating_price');
       entry = await _client
           .from('drink_entries')
           .insert(insertPayload)
@@ -673,6 +685,10 @@ class TeaRepository extends ChangeNotifier {
     String? teaTypeNote,
     required List<ToppingRow> selectedToppings,
     required LetterGrade grade,
+    LetterGrade? ratingTea,
+    LetterGrade? ratingToppings,
+    LetterGrade? ratingTaste,
+    LetterGrade? ratingPrice,
     required String? notes,
     List<String> companionUserIds = const [],
   }) async {
@@ -699,6 +715,10 @@ class TeaRepository extends ChangeNotifier {
       teaTypeNote: teaTypeNote,
       price: price,
       grade: grade,
+      ratingTea: ratingTea,
+      ratingToppings: ratingToppings,
+      ratingTaste: ratingTaste,
+      ratingPrice: ratingPrice,
       notes: notes,
       localDay: localDay,
     );
@@ -711,7 +731,11 @@ class TeaRepository extends ChangeNotifier {
     } catch (_) {
       final slim = Map<String, dynamic>.from(payload)
         ..remove('tea_type_id')
-        ..remove('tea_type_note');
+        ..remove('tea_type_note')
+        ..remove('rating_tea')
+        ..remove('rating_toppings')
+        ..remove('rating_taste')
+        ..remove('rating_price');
       await _client
           .from('drink_entries')
           .update(slim)
@@ -1518,7 +1542,8 @@ class TeaRepository extends ChangeNotifier {
   }
 }
 
-/// Shared insert/update body. Always writes both `grade` (1–5) and `overall_grade`.
+/// Shared insert/update body. Always writes both `grade` (0–5) and `overall_grade`.
+/// Subratings are optional; skipped rows write null (not F).
 Map<String, dynamic> drinkEntryWritePayload({
   required String shopId,
   required String teaName,
@@ -1529,6 +1554,10 @@ Map<String, dynamic> drinkEntryWritePayload({
   String? teaTypeNote,
   required double price,
   required LetterGrade grade,
+  LetterGrade? ratingTea,
+  LetterGrade? ratingToppings,
+  LetterGrade? ratingTaste,
+  LetterGrade? ratingPrice,
   required String? notes,
   required DateTime localDay,
 }) {
@@ -1549,6 +1578,10 @@ Map<String, dynamic> drinkEntryWritePayload({
     'price': price,
     'grade': grade.points,
     'overall_grade': grade.letter,
+    'rating_tea': ratingTea?.points,
+    'rating_toppings': ratingToppings?.points,
+    'rating_taste': ratingTaste?.points,
+    'rating_price': ratingPrice?.points,
     'notes': (trimmedNotes == null || trimmedNotes.isEmpty)
         ? null
         : trimmedNotes,
