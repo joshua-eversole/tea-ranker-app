@@ -74,14 +74,15 @@ void main() {
       ...joshua,
       topping('12', 'Other', userAdded: false, hex: kOtherToppingHex),
     ];
+    expect(popularToppingsPresent(catalog).map((t) => t.name), [
+      'Boba',
+      'Other',
+    ]);
     expect(
-      popularToppingsPresent(catalog).map((t) => t.name),
-      ['Boba', 'Other'],
-    );
-    expect(
-      extraToppingsRanked(catalog: catalog, joinCounts: const {}).map(
-        (t) => t.name,
-      ),
+      extraToppingsRanked(
+        catalog: catalog,
+        joinCounts: const {},
+      ).map((t) => t.name),
       isNot(contains('Pudding')),
     );
   });
@@ -89,8 +90,10 @@ void main() {
   test('Boba is not an extra even when is_user_added', () {
     expect(isLoggerExtraTopping(joshua[3]), isFalse);
     expect(
-      extraToppingsRanked(catalog: joshua, joinCounts: const {})
-          .map((t) => t.name),
+      extraToppingsRanked(
+        catalog: joshua,
+        joinCounts: const {},
+      ).map((t) => t.name),
       isNot(contains('Boba')),
     );
     expect(
@@ -107,11 +110,7 @@ void main() {
       catalog: [agar, almond, coffee],
       joinCounts: {coffee.id: 3, agar.id: 3, almond.id: 1},
     );
-    expect(ranked.map((t) => t.name), [
-      'Agar Jelly',
-      'Coffee',
-      'Almond Jelly',
-    ]);
+    expect(ranked.map((t) => t.name), ['Agar Jelly', 'Coffee', 'Almond Jelly']);
   });
 
   test('join counts tally drink_toppings uses', () {
@@ -143,23 +142,16 @@ void main() {
     );
   });
 
-  test('two-line pack omits Show more when extras fit with Add new', () {
-    final pack = packLoggerExtras(
-      widths: const [40, 40, 40],
-      maxWidth: 200,
-      showMoreWidth: 80,
-      addNewWidth: 90,
-    );
+  test('two-line pack omits overflow when extras fit two lines', () {
+    final pack = packLoggerExtras(widths: const [40, 40, 40], maxWidth: 200);
     expect(pack.overflow, isFalse);
     expect(pack.visible, [0, 1, 2]);
   });
 
-  test('two-line pack puts Show more on the last line when overflowing', () {
+  test('two-line pack overflows when extras need more than two lines', () {
     final pack = packLoggerExtras(
       widths: List<double>.filled(12, 70),
       maxWidth: 200,
-      showMoreWidth: 90,
-      addNewWidth: 90,
     );
     expect(pack.overflow, isTrue);
     expect(pack.line1, isNotEmpty);
@@ -206,7 +198,12 @@ void main() {
   testWidgets('tapping Other selects it; Show more expands extras', (
     tester,
   ) async {
-    final other = topping('12', 'Other', userAdded: false, hex: kOtherToppingHex);
+    final other = topping(
+      '12',
+      'Other',
+      userAdded: false,
+      hex: kOtherToppingHex,
+    );
     final extras = [for (var i = 0; i < 8; i++) topping('e$i', 'Extra $i')];
     final selected = <String>{};
     var addTapped = false;
@@ -254,10 +251,76 @@ void main() {
     await tester.tap(find.text(kAddNewChipLabel));
     expect(addTapped, isTrue);
 
+    final showMoreY = tester.getCenter(find.text(kShowMoreChipLabel)).dy;
+    final addNewY = tester.getCenter(find.text(kAddNewChipLabel)).dy;
+    expect(showMoreY, closeTo(addNewY, 2));
+    final extra0Y = tester.getCenter(find.text('Extra 0')).dy;
+    expect(extra0Y, lessThan(showMoreY - 8));
+
+    final showMoreChip = tester.widget<ToppingChip>(
+      find.ancestor(
+        of: find.text(kShowMoreChipLabel),
+        matching: find.byType(ToppingChip),
+      ),
+    );
+    final addNewChip = tester.widget<ToppingChip>(
+      find.ancestor(
+        of: find.text(kAddNewChipLabel),
+        matching: find.byType(ToppingChip),
+      ),
+    );
+    expect(showMoreChip.addNew, isTrue);
+    expect(addNewChip.addNew, isTrue);
+    expect(showMoreChip.colorHex, kAddNewChipHex);
+    expect(addNewChip.colorHex, kAddNewChipHex);
+
     await tester.tap(find.text(kShowMoreChipLabel));
     await tester.pump();
     expect(find.text('Extra 7'), findsOneWidget);
     expect(find.text(kShowMoreChipLabel), findsNothing);
+    expect(find.text(kShowLessChipLabel), findsOneWidget);
+
+    final showLessY = tester.getCenter(find.text(kShowLessChipLabel)).dy;
+    expect(
+      showLessY,
+      closeTo(tester.getCenter(find.text(kAddNewChipLabel)).dy, 2),
+    );
+
+    await tester.tap(find.text(kShowLessChipLabel));
+    await tester.pump();
+    expect(find.text('Extra 7'), findsNothing);
+    expect(find.text(kShowMoreChipLabel), findsOneWidget);
+    expect(find.text(kShowLessChipLabel), findsNothing);
+  });
+
+  testWidgets('Show more is omitted when extras fit two lines', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTeaTheme(),
+        home: Scaffold(
+          body: SizedBox(
+            width: 360,
+            child: LoggerToppingsPicker(
+              catalog: [
+                topping('4', 'Boba'),
+                topping('e1', 'Agar Jelly'),
+                topping('e2', 'Coffee'),
+              ],
+              selectedIds: const {},
+              joinCounts: const {},
+              onToggle: (_) {},
+              onAddNew: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text(kShowMoreChipLabel), findsNothing);
+    expect(find.text(kShowLessChipLabel), findsNothing);
+    expect(find.text(kAddNewChipLabel), findsOneWidget);
+    expect(find.text('Agar Jelly'), findsOneWidget);
+    expect(find.text('Coffee'), findsOneWidget);
   });
 
   testWidgets('Toppings grade hides until a topping is selected', (

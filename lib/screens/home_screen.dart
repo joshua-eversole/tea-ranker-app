@@ -7,6 +7,7 @@ import '../data/tea_repository.dart';
 import '../theme/tokens.dart';
 import '../widgets/grade_circle.dart';
 import '../widgets/grade_wash_surface.dart';
+import '../widgets/home_shop_feed.dart';
 import '../widgets/shop_logo_circle.dart';
 import '../widgets/shop_name_text.dart';
 import '../widgets/tea_skeleton.dart';
@@ -229,6 +230,7 @@ class _HomeLoaded extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final layout = repo.account?.homeFeedLayout ?? HomeFeedLayout.list;
     return SafeArea(
       child: ListView(
         clipBehavior: Clip.none,
@@ -236,14 +238,65 @@ class _HomeLoaded extends StatelessWidget {
         children: [
           Text(welcome, style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 20),
-          Text('Shops', style: Theme.of(context).textTheme.titleMedium),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Shops',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+              HomeFeedLayoutToggle(
+                layout: layout,
+                onChanged: repo.updateHomeFeedLayout,
+              ),
+            ],
+          ),
           const SizedBox(height: 8),
-          for (final item in data.shopFeed) ...[
-            _ShopCard(item: item, repo: repo),
-            const SizedBox(height: 10),
-          ],
+          if (layout == HomeFeedLayout.grid)
+            _HomeShopGrid(items: data.shopFeed, repo: repo)
+          else
+            for (final item in data.shopFeed) ...[
+              _ShopCard(item: item, repo: repo),
+              const SizedBox(height: 10),
+            ],
         ],
       ),
+    );
+  }
+}
+
+class _HomeShopGrid extends StatelessWidget {
+  const _HomeShopGrid({required this.items, required this.repo});
+
+  final List<ShopFeedItem> items;
+  final TeaRepository repo;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const gap = 12.0;
+        final tileWidth = (constraints.maxWidth - gap) / 2;
+        return Wrap(
+          spacing: gap,
+          runSpacing: 8,
+          children: [
+            for (final item in items)
+              SizedBox(width: tileWidth, child: _gridTile(context, item)),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _gridTile(BuildContext context, ShopFeedItem item) {
+    final brand = repo.brandFor(item.shop);
+    return HomeShopGridTile(
+      item: item,
+      brand: brand,
+      logoUrl: repo.publicLogoUrl(brand),
+      onTap: () => context.push('/shops/${item.shop.id}'),
     );
   }
 }

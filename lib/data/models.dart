@@ -6,6 +6,26 @@ int snapPercent(int value) {
   return ((clamped / 10).round() * 10).clamp(0, 100);
 }
 
+/// Home shop feed: current row cards vs logo-circle grid.
+enum HomeFeedLayout {
+  list,
+  grid;
+
+  String get columnValue => name;
+
+  static HomeFeedLayout fromColumn(String? raw) {
+    switch (raw?.trim().toLowerCase()) {
+      case 'grid':
+        return HomeFeedLayout.grid;
+      default:
+        return HomeFeedLayout.list;
+    }
+  }
+}
+
+const kHomeFeedLayoutSqlHint =
+    'Paste supabase/profiles_home_feed_layout.sql in the Supabase SQL editor.';
+
 class ProfileRow {
   const ProfileRow({
     required this.id,
@@ -13,6 +33,7 @@ class ProfileRow {
     this.defaultSugarPercent = 50,
     this.defaultIcePercent = 50,
     this.favoriteDrink,
+    this.homeFeedLayout = HomeFeedLayout.list,
   });
   final String id;
   final String username;
@@ -21,6 +42,9 @@ class ProfileRow {
 
   /// User-set on Profile. Not inferred. Null when empty / unset.
   final String? favoriteDrink;
+
+  /// Home shop feed layout. Default row list. Persisted on profiles.
+  final HomeFeedLayout homeFeedLayout;
 
   factory ProfileRow.fromMap(Map<String, dynamic> map) => ProfileRow(
     id: map['id'] as String,
@@ -32,6 +56,9 @@ class ProfileRow {
       (map['default_ice_percent'] as num?)?.toInt() ?? 50,
     ),
     favoriteDrink: trimToNull(map['favorite_drink'] as String?),
+    homeFeedLayout: HomeFeedLayout.fromColumn(
+      map['home_feed_layout'] as String?,
+    ),
   );
 
   ProfileRow copyWith({
@@ -40,6 +67,7 @@ class ProfileRow {
     int? defaultIcePercent,
     String? favoriteDrink,
     bool clearFavoriteDrink = false,
+    HomeFeedLayout? homeFeedLayout,
   }) {
     return ProfileRow(
       id: id,
@@ -49,6 +77,7 @@ class ProfileRow {
       favoriteDrink: clearFavoriteDrink
           ? null
           : (favoriteDrink ?? this.favoriteDrink),
+      homeFeedLayout: homeFeedLayout ?? this.homeFeedLayout,
     );
   }
 }
@@ -532,9 +561,7 @@ List<String> toppingsToInsertForUser(Iterable<String> existingNames) {
     for (final name in existingNames)
       if (name.trim().isNotEmpty) name.trim(),
   ];
-  final out = <String>[
-    if (existing.isEmpty) ...newUserToppingSeeds,
-  ];
+  final out = <String>[if (existing.isEmpty) ...newUserToppingSeeds];
   final hasOther =
       existing.any(isOtherToppingName) || out.any(isOtherToppingName);
   if (!hasOther) out.add(kOtherToppingName);

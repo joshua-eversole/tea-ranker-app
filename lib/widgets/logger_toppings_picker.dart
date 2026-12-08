@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../data/models.dart';
 import '../data/toppings_layout.dart';
 import '../theme/tokens.dart';
-import 'new_catalog_dialogs.dart';
 import 'topping_chip.dart';
 
 double measureLoggerChipWidth({
@@ -101,21 +100,6 @@ class _LoggerToppingsPickerState extends State<LoggerToppingsPicker> {
     required List<ToppingRow> extras,
     required double maxWidth,
   }) {
-    final addNew = ToppingChip.addNew(
-      key: const ValueKey('topping-add-new'),
-      onTap: widget.onAddNew,
-    );
-    if (_expanded) {
-      return Wrap(
-        spacing: kLoggerChipSpacing,
-        runSpacing: kLoggerChipSpacing,
-        children: [
-          for (final topping in extras) _extraChip(topping),
-          addNew,
-        ],
-      );
-    }
-
     final extraWidths = [
       for (final topping in extras)
         measureLoggerChipWidth(
@@ -125,78 +109,80 @@ class _LoggerToppingsPickerState extends State<LoggerToppingsPicker> {
           addNew: false,
         ),
     ];
-    final showMoreWidth = measureLoggerChipWidth(
-      context: context,
-      label: kShowMoreChipLabel,
-      selected: false,
-      addNew: false,
-    );
-    final addNewWidth = measureLoggerChipWidth(
-      context: context,
-      label: kAddNewChipLabel,
-      selected: false,
-      addNew: true,
-    );
-    final pack = packLoggerExtras(
-      widths: extraWidths,
-      maxWidth: maxWidth,
-      showMoreWidth: showMoreWidth,
-      addNewWidth: addNewWidth,
-    );
-
-    final hiddenSelected = extras.asMap().entries.any(
-      (entry) =>
-          widget.selectedIds.contains(entry.value.id) &&
-          !pack.visible.contains(entry.key),
-    );
-    if (hiddenSelected) {
-      return Wrap(
-        spacing: kLoggerChipSpacing,
-        runSpacing: kLoggerChipSpacing,
-        children: [
-          for (final topping in extras) _extraChip(topping),
-          addNew,
-        ],
-      );
-    }
+    final pack = packLoggerExtras(widths: extraWidths, maxWidth: maxWidth);
+    final showToggle = pack.overflow;
+    final showAll = _expanded || !showToggle;
 
     Widget chipAt(int index) => _extraChip(extras[index]);
-
-    if (!pack.overflow && pack.line2.isEmpty) {
-      return Wrap(
-        spacing: kLoggerChipSpacing,
-        runSpacing: kLoggerChipSpacing,
-        children: [
-          for (final i in pack.line1) chipAt(i),
-          addNew,
-        ],
-      );
-    }
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (pack.line1.isNotEmpty)
+        if (showAll)
           Wrap(
             spacing: kLoggerChipSpacing,
             runSpacing: kLoggerChipSpacing,
-            children: [for (final i in pack.line1) chipAt(i)],
-          ),
-        if (pack.line1.isNotEmpty) const SizedBox(height: kLoggerChipSpacing),
-        Wrap(
-          spacing: kLoggerChipSpacing,
-          runSpacing: kLoggerChipSpacing,
-          children: [
-            for (final i in pack.line2) chipAt(i),
-            if (pack.overflow)
-              ToppingChip.greyAction(
-                key: const ValueKey('topping-show-more'),
-                label: kShowMoreChipLabel,
-                onTap: () => setState(() => _expanded = true),
+            children: [for (final topping in extras) _extraChip(topping)],
+          )
+        else ...[
+          if (pack.line1.isNotEmpty)
+            Wrap(
+              spacing: kLoggerChipSpacing,
+              runSpacing: kLoggerChipSpacing,
+              children: [for (final i in pack.line1) chipAt(i)],
+            ),
+          if (pack.line1.isNotEmpty && pack.line2.isNotEmpty)
+            const SizedBox(height: kLoggerChipSpacing),
+          if (pack.line2.isNotEmpty)
+            Wrap(
+              spacing: kLoggerChipSpacing,
+              runSpacing: kLoggerChipSpacing,
+              children: [for (final i in pack.line2) chipAt(i)],
+            ),
+        ],
+        if (extras.isNotEmpty) const SizedBox(height: kLoggerChipSpacing),
+        _extrasActionRow(showToggle: showToggle),
+      ],
+    );
+  }
+
+  Widget _extrasActionRow({required bool showToggle}) {
+    final addNew = ToppingChip.addNew(
+      key: const ValueKey('topping-add-new'),
+      onTap: widget.onAddNew,
+    );
+    if (!showToggle) {
+      return Row(children: [const Spacer(), addNew]);
+    }
+    return Row(
+      children: [
+        Flexible(
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: ToppingChip.outlinedAction(
+                key: ValueKey(
+                  _expanded ? 'topping-show-less' : 'topping-show-more',
+                ),
+                label: _expanded ? kShowLessChipLabel : kShowMoreChipLabel,
+                onTap: () => setState(() => _expanded = !_expanded),
               ),
-            addNew,
-          ],
+            ),
+          ),
+        ),
+        const SizedBox(width: kLoggerChipSpacing),
+        Flexible(
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: addNew,
+            ),
+          ),
         ),
       ],
     );
