@@ -80,14 +80,14 @@ class TeaRepository extends ChangeNotifier {
     final existing = (rows as List)
         .map((e) => ToppingRow.fromMap(Map<String, dynamic>.from(e as Map)))
         .toList();
-    final toInsert = toppingsToSeedForUser(existing.map((t) => t.name));
+    final toInsert = toppingsToInsertForUser(existing.map((t) => t.name));
     if (toInsert.isEmpty) return;
     final withColor = [
       for (final seed in toInsert)
         {
           'user_id': uid,
           'name': seed,
-          'is_user_added': true,
+          'is_user_added': !isOtherToppingName(seed),
           'color_hex':
               namedColorHexForTopping(seed) ??
               colorHexForNewTopping(seed, existingHexes: const []),
@@ -103,7 +103,7 @@ class TeaRepository extends ChangeNotifier {
             {
               'user_id': uid,
               'name': row['name'],
-              'is_user_added': true,
+              'is_user_added': row['is_user_added'],
               'color_hex': row['color_hex'],
             },
         ]);
@@ -111,7 +111,11 @@ class TeaRepository extends ChangeNotifier {
         // Columns may not exist until Joshua pastes the SQL snippets.
         await _client.from('toppings').insert([
           for (final seed in toInsert)
-            {'user_id': uid, 'name': seed, 'is_user_added': true},
+            {
+              'user_id': uid,
+              'name': seed,
+              'is_user_added': !isOtherToppingName(seed),
+            },
         ]);
       }
     }
@@ -537,26 +541,39 @@ class TeaRepository extends ChangeNotifier {
       if (t.name.trim().toLowerCase() == needle) return t;
     }
     final name = rawName.trim();
+    final other = isOtherToppingName(name);
     final hex = normalizeColorHex(
-      colorHex ??
-          colorHexForNewTopping(
-            name,
-            existingHexes: toppings.map((t) => t.colorHex),
-          ),
+      other
+          ? kOtherToppingHex
+          : (colorHex ??
+                colorHexForNewTopping(
+                  name,
+                  existingHexes: toppings.map((t) => t.colorHex),
+                )),
     );
     final intensity = snapIntensity(colorIntensity);
+    final userAdded = !other;
     Map<String, dynamic>? inserted;
     Object? lastError;
     for (final payload in [
       {
         'user_id': uid,
-        'name': name,
-        'is_user_added': true,
+        'name': other ? kOtherToppingName : name,
+        'is_user_added': userAdded,
         'color_hex': hex,
         'color_intensity': intensity,
       },
-      {'user_id': uid, 'name': name, 'is_user_added': true, 'color_hex': hex},
-      {'user_id': uid, 'name': name, 'is_user_added': true},
+      {
+        'user_id': uid,
+        'name': other ? kOtherToppingName : name,
+        'is_user_added': userAdded,
+        'color_hex': hex,
+      },
+      {
+        'user_id': uid,
+        'name': other ? kOtherToppingName : name,
+        'is_user_added': userAdded,
+      },
     ]) {
       try {
         inserted = await _client

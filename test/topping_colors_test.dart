@@ -38,6 +38,8 @@ void main() {
     expect(namedColorHexForTopping('Aloe'), '#DCEDC8');
     expect(namedColorHexForTopping('Red Bean'), '#E8A598');
     expect(namedColorHexForTopping('Cheese Foam'), '#FFF3C4');
+    expect(namedColorHexForTopping('Other'), kOtherToppingHex);
+    expect(kOtherToppingHex, '#BDBDBD');
   });
 
   test('white label when contrast vs boba is under 4.5:1', () {

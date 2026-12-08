@@ -33,13 +33,32 @@ class ToppingChip extends StatelessWidget {
     );
   }
 
-  factory ToppingChip.addNew({VoidCallback? onTap, bool compact = false}) {
+  factory ToppingChip.addNew({
+    Key? key,
+    VoidCallback? onTap,
+    bool compact = false,
+  }) {
     return ToppingChip(
+      key: key,
       label: kAddNewChipLabel,
       colorHex: kAddNewChipHex,
       intensity: kToppingDefaultIntensity,
       compact: compact,
       addNew: true,
+      onTap: onTap,
+    );
+  }
+
+  factory ToppingChip.greyAction({
+    required String label,
+    VoidCallback? onTap,
+    Key? key,
+  }) {
+    return ToppingChip(
+      key: key,
+      label: label,
+      colorHex: kOtherToppingHex,
+      intensity: kToppingDefaultIntensity,
       onTap: onTap,
     );
   }

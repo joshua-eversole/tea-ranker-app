@@ -14,7 +14,7 @@ import '../widgets/topping_chip.dart';
 import '../widgets/topping_color_picker.dart';
 
 /// Hardcoded display; bump `v. 0.{PR}` on every new Origin PR.
-const kAppDisplayVersion = 'v. 0.33';
+const kAppDisplayVersion = 'v. 0.34';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key, required this.repo});
@@ -376,7 +376,12 @@ class _ToppingColorSettings extends StatelessWidget {
                 runSpacing: 8,
                 children: [
                   for (final t in toppings)
-                    ToppingChip.fromRow(t, onTap: () => _edit(context, t)),
+                    ToppingChip.fromRow(
+                      t,
+                      onTap: isOtherToppingName(t.name)
+                          ? null
+                          : () => _edit(context, t),
+                    ),
                 ],
               ),
           ],
