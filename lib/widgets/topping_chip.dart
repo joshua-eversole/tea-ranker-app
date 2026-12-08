@@ -38,9 +38,24 @@ class ToppingChip extends StatelessWidget {
     VoidCallback? onTap,
     bool compact = false,
   }) {
-    return ToppingChip(
+    return ToppingChip.outlinedAction(
       key: key,
       label: kAddNewChipLabel,
+      compact: compact,
+      onTap: onTap,
+    );
+  }
+
+  /// White fill, bold boba label, boba/black border — Add new and Show more.
+  factory ToppingChip.outlinedAction({
+    Key? key,
+    required String label,
+    VoidCallback? onTap,
+    bool compact = false,
+  }) {
+    return ToppingChip(
+      key: key,
+      label: label,
       colorHex: kAddNewChipHex,
       intensity: kToppingDefaultIntensity,
       compact: compact,

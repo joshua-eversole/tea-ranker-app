@@ -859,6 +859,25 @@ class TeaRepository extends ChangeNotifier {
     }
   }
 
+  /// Persist Home list/grid. Session value always updates; SQL is additive.
+  Future<void> updateHomeFeedLayout(HomeFeedLayout layout) async {
+    final current = account;
+    if (current != null && current.homeFeedLayout != layout) {
+      account = current.copyWith(homeFeedLayout: layout);
+      notifyListeners();
+    }
+    final uid = userId;
+    if (uid == null) return;
+    try {
+      await _client
+          .from('profiles')
+          .update({'home_feed_layout': layout.columnValue})
+          .eq('id', uid);
+    } catch (_) {
+      // Column may not exist until Joshua pastes the SQL. Session still holds.
+    }
+  }
+
   Future<void> updateToppingColor({
     required String toppingId,
     required String colorHex,

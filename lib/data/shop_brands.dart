@@ -22,6 +22,12 @@ const kShopLogosBucket = 'shop-logos';
 /// Left Home circle overhangs the shop row (row height stays the same).
 const kHomeLogoCircleSize = 96.0;
 
+/// Home logo-grid tile: picture front and center.
+const kHomeGridLogoSize = 120.0;
+
+const kHomeFeedListTooltip = 'Row list';
+const kHomeFeedGridTooltip = 'Logo grid';
+
 /// Nudge left so the circle covers the row strip beside the picture.
 const kHomeLogoCircleLeftShift = 10.0;
 

@@ -14,7 +14,7 @@ import '../widgets/topping_chip.dart';
 import '../widgets/topping_color_picker.dart';
 
 /// Hardcoded display; bump `v. 0.{PR}` on every new Origin PR.
-const kAppDisplayVersion = 'v. 0.34';
+const kAppDisplayVersion = 'v. 0.35';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key, required this.repo});
@@ -91,7 +91,8 @@ class ProfileScreen extends StatelessWidget {
                 const SizedBox(height: 8),
                 TasteStatsCard(
                   data: data,
-                  shopLogoUrl: (shop) => repo.publicLogoUrl(repo.brandFor(shop)),
+                  shopLogoUrl: (shop) =>
+                      repo.publicLogoUrl(repo.brandFor(shop)),
                 ),
               ],
               const SizedBox(height: 24),

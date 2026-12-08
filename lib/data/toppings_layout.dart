@@ -1,6 +1,7 @@
 import 'models.dart';
 
 const kShowMoreChipLabel = 'Show more';
+const kShowLessChipLabel = 'Show less';
 const kLoggerChipSpacing = 8.0;
 
 Map<String, int> toppingJoinCounts(Iterable<DrinkEntryRow> entries) {
@@ -56,50 +57,30 @@ class LoggerExtrasPack {
   List<int> get visible => [...line1, ...line2];
 }
 
-/// Pack extras into two lines. When they (plus Add new) fit, [overflow] is
-/// false and Show more is omitted. Otherwise line 2 reserves Show more + Add new.
+/// Pack extras into two full-width lines. Show more / Add new sit on a
+/// separate row, so they are not reserved in the wrap. [overflow] is false
+/// when every extra fits; Show more is omitted in that case.
 LoggerExtrasPack packLoggerExtras({
   required List<double> widths,
   required double maxWidth,
   double spacing = kLoggerChipSpacing,
-  required double showMoreWidth,
-  required double addNewWidth,
 }) {
   if (maxWidth <= 0) {
     return const LoggerExtrasPack(line1: [], line2: [], overflow: false);
   }
 
-  final trial = _packLines(
-    widths: [...widths, addNewWidth],
+  final pack = _packLines(
+    widths: widths,
     maxWidth: maxWidth,
     spacing: spacing,
     maxLines: 2,
     line2Reserved: 0,
   );
-  if (trial.placed == widths.length + 1) {
-    return LoggerExtrasPack(
-      line1: _withoutSentinel(trial.lineAt(0), widths.length),
-      line2: _withoutSentinel(trial.lineAt(1), widths.length),
-      overflow: false,
-    );
-  }
-
-  final overflowPack = _packLines(
-    widths: widths,
-    maxWidth: maxWidth,
-    spacing: spacing,
-    maxLines: 2,
-    line2Reserved: showMoreWidth + spacing + addNewWidth,
-  );
   return LoggerExtrasPack(
-    line1: overflowPack.lineAt(0),
-    line2: overflowPack.lineAt(1),
-    overflow: overflowPack.placed < widths.length,
+    line1: pack.lineAt(0),
+    line2: pack.lineAt(1),
+    overflow: pack.placed < widths.length,
   );
-}
-
-List<int> _withoutSentinel(List<int> line, int sentinelIndex) {
-  return [for (final i in line) if (i < sentinelIndex) i];
 }
 
 class _PackedLines {
