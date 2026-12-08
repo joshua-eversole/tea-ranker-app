@@ -205,6 +205,7 @@ void main() {
                     toppings: null,
                     taste: null,
                     price: null,
+                    showToppings: true,
                     onChanged: (kind, value) {
                       if (kind == SubratingKind.tea) {
                         setState(() => tea = value);
@@ -222,9 +223,24 @@ void main() {
     expect(find.text('S'), findsWidgets);
     expect(find.text('F'), findsWidgets);
     expect(find.text('Tea'), findsOneWidget);
-    expect(find.text('Toppings'), findsOneWidget);
     expect(find.text('Taste'), findsOneWidget);
     expect(find.text('Price'), findsOneWidget);
+    expect(find.text('Toppings'), findsOneWidget);
+    final labels = tester
+        .widgetList<Text>(
+          find.descendant(
+            of: find.byType(SubratingBlock),
+            matching: find.byType(Text),
+          ),
+        )
+        .map((t) => t.data)
+        .whereType<String>()
+        .where(
+          (s) =>
+              s == 'Tea' || s == 'Taste' || s == 'Price' || s == 'Toppings',
+        )
+        .toList();
+    expect(labels, ['Tea', 'Taste', 'Price', 'Toppings']);
     expect(find.text(kSubratingSkipHint), findsOneWidget);
 
     await tester.tap(find.text('F').first);
@@ -258,6 +274,40 @@ void main() {
     );
     final deco = container.decoration as BoxDecoration;
     expect(deco.color, AppColors.gradeF);
+  });
+
+  testWidgets('Toppings row is hidden when showToppings is false', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTeaTheme(),
+        home: Scaffold(
+          body: SubratingBlock(
+            tea: null,
+            toppings: LetterGrade.a,
+            taste: null,
+            price: null,
+            showToppings: false,
+            onChanged: (_, __) {},
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Tea'), findsOneWidget);
+    expect(find.text('Taste'), findsOneWidget);
+    expect(find.text('Price'), findsOneWidget);
+    expect(find.text('Toppings'), findsNothing);
+  });
+
+  test('persistable toppings rating drops leftover letters', () {
+    expect(
+      persistableToppingsRating(
+        hasSelectedToppings: false,
+        rating: LetterGrade.s,
+      ),
+      isNull,
+    );
   });
 
   testWidgets('Map stays brewing', (tester) async {

@@ -140,7 +140,8 @@ class _CompactChip extends StatelessWidget {
   }
 }
 
-/// Four optional rows always under overall. Skip stays null.
+/// Optional rows under overall. Tea / Taste / Price always; Toppings last
+/// and only when at least one topping is selected. Skip stays null.
 class SubratingBlock extends StatelessWidget {
   const SubratingBlock({
     super.key,
@@ -149,6 +150,7 @@ class SubratingBlock extends StatelessWidget {
     required this.taste,
     required this.price,
     required this.onChanged,
+    this.showToppings = false,
   });
 
   final LetterGrade? tea;
@@ -156,6 +158,7 @@ class SubratingBlock extends StatelessWidget {
   final LetterGrade? taste;
   final LetterGrade? price;
   final void Function(SubratingKind kind, LetterGrade? value) onChanged;
+  final bool showToppings;
 
   @override
   Widget build(BuildContext context) {
@@ -174,11 +177,6 @@ class SubratingBlock extends StatelessWidget {
           onChanged: onChanged,
         ),
         _SubratingRow(
-          kind: SubratingKind.toppings,
-          selected: toppings,
-          onChanged: onChanged,
-        ),
-        _SubratingRow(
           kind: SubratingKind.taste,
           selected: taste,
           onChanged: onChanged,
@@ -188,6 +186,12 @@ class SubratingBlock extends StatelessWidget {
           selected: price,
           onChanged: onChanged,
         ),
+        if (showToppings)
+          _SubratingRow(
+            kind: SubratingKind.toppings,
+            selected: toppings,
+            onChanged: onChanged,
+          ),
       ],
     );
   }

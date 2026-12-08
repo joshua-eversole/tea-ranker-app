@@ -466,6 +466,15 @@ const newUserToppingSeeds = <String>[
   'Cheese Foam',
 ];
 
+/// Grey catalog row in the popular wrap. Not a color-picker topping.
+const kOtherToppingName = 'Other';
+
+/// Popular logger chips in display order (six seeds + Other). Code constants.
+const loggerPopularToppingNames = <String>[
+  ...newUserToppingSeeds,
+  kOtherToppingName,
+];
+
 class ChainShopSeed {
   const ChainShopSeed({required this.name, required this.nameZh});
   final String name;
@@ -501,6 +510,43 @@ List<String> toppingsToSeedForUser(Iterable<String> existingNames) {
     return const [];
   }
   return List<String>.from(newUserToppingSeeds);
+}
+
+bool isOtherToppingName(String name) =>
+    name.trim().toLowerCase() == kOtherToppingName.toLowerCase();
+
+bool isPopularToppingName(String name) {
+  final n = name.trim().toLowerCase();
+  return loggerPopularToppingNames.any((p) => p.toLowerCase() == n);
+}
+
+/// Extra = not in the popular six + Other (Boba stays popular even if
+/// `is_user_added`). `is_user_added` extras and any other non-popular name.
+bool isLoggerExtraTopping(ToppingRow topping) =>
+    !isPopularToppingName(topping.name);
+
+/// Empty catalog → six seeds. Any catalog missing Other → also Other.
+/// Never inserts the six into Joshua’s existing names.
+List<String> toppingsToInsertForUser(Iterable<String> existingNames) {
+  final existing = [
+    for (final name in existingNames)
+      if (name.trim().isNotEmpty) name.trim(),
+  ];
+  final out = <String>[
+    if (existing.isEmpty) ...newUserToppingSeeds,
+  ];
+  final hasOther =
+      existing.any(isOtherToppingName) || out.any(isOtherToppingName);
+  if (!hasOther) out.add(kOtherToppingName);
+  return out;
+}
+
+/// Persist Toppings grade only when at least one topping is selected.
+LetterGrade? persistableToppingsRating({
+  required bool hasSelectedToppings,
+  LetterGrade? rating,
+}) {
+  return hasSelectedToppings ? rating : null;
 }
 
 /// Seed bilingual chain shops only for a true new user (zero shops).

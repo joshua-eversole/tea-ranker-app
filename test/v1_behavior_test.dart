@@ -33,6 +33,24 @@ void main() {
     });
   });
 
+  group('toppingsToInsertForUser', () {
+    test('empty catalog gets the six seeds plus Other', () {
+      expect(toppingsToInsertForUser(const []), [
+        ...newUserToppingSeeds,
+        kOtherToppingName,
+      ]);
+    });
+
+    test('Joshua gets only Other — not the missing five seeds', () {
+      expect(toppingsToInsertForUser(joshuaToppings), [kOtherToppingName]);
+    });
+
+    test('does not duplicate Other', () {
+      expect(toppingsToInsertForUser([...joshuaToppings, 'Other']), isEmpty);
+      expect(toppingsToInsertForUser(['other']), isEmpty);
+    });
+  });
+
   group('homePhase', () {
     test('first paint before fetch is loading, not empty', () {
       expect(

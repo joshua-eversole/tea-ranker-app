@@ -32,7 +32,10 @@ const toppingBrightPaletteHex = <String>[
   '#FFCCBC', // peach
 ];
 
-/// Named catalog defaults (Joshua’s 11 + new-user seeds). Keys are lowercase.
+/// Grey fill for the Other catalog chip and the Show more action.
+const kOtherToppingHex = '#BDBDBD';
+
+/// Named catalog defaults (Joshua’s 11 + new-user seeds + Other). Keys are lowercase.
 const namedToppingColorHex = <String, String>{
   'almond jelly': '#F3E1C6',
   'grape foam': '#C5E1A5',
@@ -50,6 +53,7 @@ const namedToppingColorHex = <String, String>{
   'aloe': '#DCEDC8',
   'red bean': '#E8A598',
   'cheese foam': '#FFF3C4',
+  'other': kOtherToppingHex,
 };
 
 final _hex6 = RegExp(r'^#?([0-9a-fA-F]{6})$');

@@ -15,8 +15,9 @@ import '../widgets/percent_slider.dart';
 import '../widgets/shop_name_field.dart';
 import '../widgets/new_catalog_dialogs.dart';
 import '../widgets/tea_type_chip.dart';
-import '../widgets/topping_chip.dart';
+import '../data/toppings_layout.dart';
 import '../widgets/grade_picker.dart';
+import '../widgets/logger_toppings_picker.dart';
 import '../widgets/with_companions_line.dart';
 
 String drinkLoggerTitle({required bool editing}) =>
@@ -292,6 +293,19 @@ class _DrinkLoggerScreenState extends State<DrinkLoggerScreen> {
     if (picked != null) setState(() => _day = picked);
   }
 
+  void _toggleTopping(ToppingRow topping) {
+    setState(() {
+      if (_selected.contains(topping.id)) {
+        _selected.remove(topping.id);
+      } else {
+        _selected.add(topping.id);
+      }
+      if (_selected.isEmpty) {
+        _ratingToppings = null;
+      }
+    });
+  }
+
   Future<void> _addTopping() async {
     final draft = await showNewToppingDialog(
       context: context,
@@ -393,7 +407,10 @@ class _DrinkLoggerScreenState extends State<DrinkLoggerScreen> {
           selectedToppings: selectedRows,
           grade: _grade!,
           ratingTea: _ratingTea,
-          ratingToppings: _ratingToppings,
+          ratingToppings: persistableToppingsRating(
+            hasSelectedToppings: selectedRows.isNotEmpty,
+            rating: _ratingToppings,
+          ),
           ratingTaste: _ratingTaste,
           ratingPrice: _ratingPrice,
           notes: _notes.text,
@@ -415,7 +432,10 @@ class _DrinkLoggerScreenState extends State<DrinkLoggerScreen> {
           selectedToppings: selectedRows,
           grade: _grade!,
           ratingTea: _ratingTea,
-          ratingToppings: _ratingToppings,
+          ratingToppings: persistableToppingsRating(
+            hasSelectedToppings: selectedRows.isNotEmpty,
+            rating: _ratingToppings,
+          ),
           ratingTaste: _ratingTaste,
           ratingPrice: _ratingPrice,
           notes: _notes.text,
@@ -671,26 +691,15 @@ class _DrinkLoggerScreenState extends State<DrinkLoggerScreen> {
                           style: TextStyle(fontWeight: FontWeight.w600),
                         ),
                         const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            for (final t in _catalog)
-                              ToppingChip.fromRow(
-                                t,
-                                selected: _selected.contains(t.id),
-                                onTap: () {
-                                  setState(() {
-                                    if (_selected.contains(t.id)) {
-                                      _selected.remove(t.id);
-                                    } else {
-                                      _selected.add(t.id);
-                                    }
-                                  });
-                                },
-                              ),
-                            ToppingChip.addNew(onTap: _addTopping),
-                          ],
+                        LoggerToppingsPicker(
+                          catalog: _catalog,
+                          selectedIds: _selected,
+                          joinCounts: toppingJoinCounts(
+                            widget.repo.profile?.entries ??
+                                const <DrinkEntryRow>[],
+                          ),
+                          onToggle: _toggleTopping,
+                          onAddNew: _addTopping,
                         ),
                       ],
                     ),
@@ -714,6 +723,7 @@ class _DrinkLoggerScreenState extends State<DrinkLoggerScreen> {
                           toppings: _ratingToppings,
                           taste: _ratingTaste,
                           price: _ratingPrice,
+                          showToppings: _selected.isNotEmpty,
                           onChanged: (kind, value) {
                             setState(() {
                               switch (kind) {
