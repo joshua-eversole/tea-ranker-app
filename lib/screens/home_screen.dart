@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../data/models.dart';
 import '../data/shop_brands.dart';
 import '../data/tea_repository.dart';
+import '../l10n/chrome.dart';
 import '../theme/tokens.dart';
 import '../widgets/grade_circle.dart';
 import '../widgets/grade_wash_surface.dart';
@@ -44,8 +45,12 @@ class HomeScreen extends StatelessWidget {
       builder: (context, _) {
         final username = repo.account?.username.trim();
         final hello = (username == null || username.isEmpty)
-            ? 'Welcome back'
-            : 'Welcome back, $username';
+            ? tr(context, (l) => l.welcomeBack, 'Welcome back')
+            : tr(
+                context,
+                (l) => l.welcomeBackName(username),
+                'Welcome back, $username',
+              );
         final data = repo.profile;
         final phase = homePhase(
           loading: repo.loading,
@@ -57,7 +62,7 @@ class HomeScreen extends StatelessWidget {
           case HomePhase.loading:
             return HomeLoadSkeleton(
               welcome: hello,
-              loadingCopy: kHomeLoadingCopy,
+              loadingCopy: tr(context, (l) => l.loadingLog, kHomeLoadingCopy),
             );
           case HomePhase.error:
             return HomeLoadError(onRetry: repo.refresh);
@@ -85,10 +90,10 @@ class _HomeEmpty extends StatelessWidget {
           children: [
             Text(welcome, style: Theme.of(context).textTheme.titleLarge),
             const Spacer(),
-            const Center(
+            Center(
               child: Text(
-                'No drinks yet.',
-                style: TextStyle(
+                tr(context, (l) => l.noDrinksYet, 'No drinks yet.'),
+                style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
                   color: AppColors.boba,
@@ -99,7 +104,9 @@ class _HomeEmpty extends StatelessWidget {
             Center(
               child: FilledButton(
                 onPressed: () => context.push('/log'),
-                child: const Text('Log your first drink'),
+                child: Text(
+                  tr(context, (l) => l.logFirstDrink, 'Log your first drink'),
+                ),
               ),
             ),
             const Spacer(),
@@ -114,10 +121,10 @@ class HomeLoadError extends StatelessWidget {
   const HomeLoadError({
     super.key,
     required this.onRetry,
-    this.message = 'Couldn’t load your log.',
+    this.message,
   });
   final VoidCallback onRetry;
-  final String message;
+  final String? message;
 
   @override
   Widget build(BuildContext context) {
@@ -129,7 +136,8 @@ class HomeLoadError extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                message,
+                message ??
+                    tr(context, (l) => l.loadLogError, 'Couldn’t load your log.'),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontWeight: FontWeight.w600,
@@ -137,7 +145,10 @@ class HomeLoadError extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              FilledButton(onPressed: onRetry, child: const Text('Retry')),
+              FilledButton(
+                onPressed: onRetry,
+                child: Text(tr(context, (l) => l.retry, 'Retry')),
+              ),
             ],
           ),
         ),
@@ -242,7 +253,7 @@ class _HomeLoaded extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Shops',
+                  tr(context, (l) => l.shopsHeading, 'Shops'),
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
@@ -336,7 +347,7 @@ class _ShopCard extends StatelessWidget {
                         ShopNameText(shop: item.shop),
                         const SizedBox(height: 4),
                         Text(
-                          '${item.visitCount} ${item.visitCount == 1 ? 'visit' : 'visits'}',
+                          visitCountCopy(context, item.visitCount),
                           style: const TextStyle(color: AppColors.chocolate),
                         ),
                       ],

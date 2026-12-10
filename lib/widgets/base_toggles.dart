@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/shop_brands.dart';
 import '../data/tea_types.dart';
+import '../l10n/chrome.dart';
 import '../theme/tokens.dart';
 import 'milk_fruit_icons.dart';
 import 'wash_choice_tile.dart';
@@ -53,7 +54,7 @@ class BaseToggles extends StatelessWidget {
       children: [
         Expanded(
           child: WashChoiceTile(
-            label: kMilkToggleLabel,
+            label: tr(context, (l) => l.milk, kMilkToggleLabel),
             selected: milk,
             fill: kMilkToggleFill,
             onTap: () => onMilk(!milk),
@@ -67,7 +68,7 @@ class BaseToggles extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           child: WashChoiceTile(
-            label: kFruitToggleLabel,
+            label: tr(context, (l) => l.fruit, kFruitToggleLabel),
             selected: fruit,
             fill: kFruitToggleFill,
             onTap: () => onFruit(!fruit),

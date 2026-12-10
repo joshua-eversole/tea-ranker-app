@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../data/models.dart';
 import '../data/shop_brands.dart';
 import '../data/tea_repository.dart';
+import '../l10n/chrome.dart';
 import '../theme/tokens.dart';
 import '../widgets/drink_visit_facts.dart';
 import '../widgets/drink_visit_overview.dart';
@@ -25,16 +26,18 @@ Future<bool> confirmDeleteVisit(BuildContext context) async {
     builder: (context) {
       return AlertDialog(
         backgroundColor: AppColors.cream,
-        title: const Text('Delete visit'),
-        content: const Text(kDeleteVisitConfirmMessage),
+        title: Text(tr(context, (l) => l.deleteVisit, 'Delete visit')),
+        content: Text(
+          tr(context, (l) => l.deleteVisitConfirm, kDeleteVisitConfirmMessage),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(tr(context, (l) => l.cancel, 'Cancel')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+            child: Text(tr(context, (l) => l.delete, 'Delete')),
           ),
         ],
       );
@@ -98,8 +101,14 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Couldn’t save shop settings. $kShopLogosSqlHint'),
+        SnackBar(
+          content: Text(
+            tr(
+              context,
+              (l) => l.saveShopFailed,
+              'Couldn’t save shop settings. $kShopLogosSqlHint',
+            ),
+          ),
         ),
       );
     }
@@ -113,24 +122,24 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
         builder: (context) {
           return AlertDialog(
             backgroundColor: AppColors.cream,
-            title: const Text(kShopNotesTitle),
+            title: Text(tr(context, (l) => l.shopNotes, kShopNotesTitle)),
             content: TextField(
               controller: notes,
               minLines: 4,
               maxLines: 8,
-              decoration: const InputDecoration(
-                hintText: kAddShopNotesHint,
+              decoration: InputDecoration(
+                hintText: tr(context, (l) => l.addShopNotes, kAddShopNotesHint),
                 alignLabelWithHint: true,
               ),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('Cancel'),
+                child: Text(tr(context, (l) => l.cancel, 'Cancel')),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('Save'),
+                child: Text(tr(context, (l) => l.save, 'Save')),
               ),
             ],
           );
@@ -141,9 +150,13 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Couldn’t save shop notes. Paste supabase/zh_only_shops_and_profile_defaults.sql in the Supabase SQL editor.',
+            tr(
+              context,
+              (l) => l.saveNotesFailed,
+              'Couldn’t save shop notes. Paste supabase/zh_only_shops_and_profile_defaults.sql in the Supabase SQL editor.',
+            ),
           ),
         ),
       );
@@ -162,7 +175,11 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Couldn’t delete that visit.')),
+        SnackBar(
+          content: Text(
+            tr(context, (l) => l.deleteVisitFailed, 'Couldn’t delete that visit.'),
+          ),
+        ),
       );
       rethrow;
     }
@@ -224,7 +241,7 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
                         height: AppLayout.minTap,
                         child: IconButton(
                           padding: EdgeInsets.zero,
-                          tooltip: kEditShopTooltip,
+                          tooltip: tr(context, (l) => l.editShop, kEditShopTooltip),
                           onPressed: () => _openChromeSheet(feed.shop),
                           icon: const Icon(Icons.edit_outlined),
                         ),
@@ -244,7 +261,7 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      '${feed.visitCount} ${feed.visitCount == 1 ? 'visit' : 'visits'}',
+                      visitCountCopy(context, feed.visitCount),
                       style: const TextStyle(color: AppColors.chocolate),
                     ),
                   ),
@@ -298,7 +315,9 @@ class ShopNotesBlock extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
             child: Text(
-              empty ? kAddShopNotesHint : text,
+              empty
+                  ? tr(context, (l) => l.addShopNotes, kAddShopNotesHint)
+                  : text,
               style: TextStyle(
                 color: AppColors.chocolate,
                 fontSize: 13,

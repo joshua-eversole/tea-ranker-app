@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/tea_types.dart';
+import '../l10n/chrome.dart';
 import '../theme/tokens.dart';
 import '../theme/topping_colors.dart';
 import 'topping_chip.dart';
@@ -66,23 +67,25 @@ class _NewTeaTypeDialogState extends State<_NewTeaTypeDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       backgroundColor: AppColors.cream,
-      title: const Text(kNewTeaTypeTitle),
+      title: Text(tr(context, (l) => l.newTeaType, kNewTeaTypeTitle)),
       content: TextField(
         controller: _name,
         autofocus: true,
         textCapitalization: TextCapitalization.words,
-        decoration: const InputDecoration(hintText: 'Name'),
+        decoration: InputDecoration(
+          hintText: tr(context, (l) => l.nameHint, 'Name'),
+        ),
         onChanged: (_) => setState(() {}),
         onSubmitted: (_) => _add(),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(tr(context, (l) => l.cancel, 'Cancel')),
         ),
         FilledButton(
           onPressed: _name.text.trim().isEmpty ? null : _add,
-          child: const Text('Add'),
+          child: Text(tr(context, (l) => l.add, 'Add')),
         ),
       ],
     );
@@ -128,11 +131,11 @@ class _NewToppingDialogState extends State<_NewToppingDialog> {
   @override
   Widget build(BuildContext context) {
     final previewName = _name.text.trim().isEmpty
-        ? 'Preview'
+        ? tr(context, (l) => l.preview, 'Preview')
         : _name.text.trim();
     return AlertDialog(
       backgroundColor: AppColors.cream,
-      title: const Text(kNewToppingTitle),
+      title: Text(tr(context, (l) => l.newTopping, kNewToppingTitle)),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -142,7 +145,9 @@ class _NewToppingDialogState extends State<_NewToppingDialog> {
               controller: _name,
               autofocus: true,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(hintText: 'Name'),
+              decoration: InputDecoration(
+                hintText: tr(context, (l) => l.nameHint, 'Name'),
+              ),
               onChanged: (_) => setState(() {}),
               onSubmitted: (_) => _add(),
             ),
@@ -155,9 +160,9 @@ class _NewToppingDialogState extends State<_NewToppingDialog> {
               ),
             ),
             const SizedBox(height: 16),
-            const Text(
-              'Bright defaults',
-              style: TextStyle(fontWeight: FontWeight.w600),
+            Text(
+              tr(context, (l) => l.brightDefaults, 'Bright defaults'),
+              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -173,15 +178,15 @@ class _NewToppingDialogState extends State<_NewToppingDialog> {
               ],
             ),
             const SizedBox(height: 12),
-            const Text(
-              'Intensity',
-              style: TextStyle(fontWeight: FontWeight.w600),
+            Text(
+              tr(context, (l) => l.intensity, 'Intensity'),
+              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
             Row(
               children: [
                 Expanded(
                   child: Semantics(
-                    label: 'Intensity',
+                    label: tr(context, (l) => l.intensity, 'Intensity'),
                     value: '$_intensity%',
                     child: Slider(
                       min: 0,
@@ -205,11 +210,11 @@ class _NewToppingDialogState extends State<_NewToppingDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(tr(context, (l) => l.cancel, 'Cancel')),
         ),
         FilledButton(
           onPressed: _name.text.trim().isEmpty ? null : _add,
-          child: const Text('Add'),
+          child: Text(tr(context, (l) => l.add, 'Add')),
         ),
       ],
     );
@@ -225,9 +230,9 @@ class TeaTypeNoteField extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextField(
       controller: controller,
-      decoration: const InputDecoration(
-        labelText: kTeaTypeNoteLabel,
-        hintText: kTeaTypeNoteHint,
+      decoration: InputDecoration(
+        labelText: tr(context, (l) => l.note, kTeaTypeNoteLabel),
+        hintText: tr(context, (l) => l.noteHint, kTeaTypeNoteHint),
         border: InputBorder.none,
         enabledBorder: InputBorder.none,
         focusedBorder: InputBorder.none,

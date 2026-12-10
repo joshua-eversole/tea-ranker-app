@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/models.dart';
 import '../data/shop_brands.dart';
+import '../l10n/chrome.dart';
 import '../theme/tokens.dart';
 import 'grade_circle.dart';
 import 'shop_logo_circle.dart';
@@ -25,14 +26,14 @@ class HomeFeedLayoutToggle extends StatelessWidget {
         _FeedLayoutIcon(
           key: const ValueKey('home-feed-list'),
           icon: Icons.view_list_rounded,
-          tooltip: kHomeFeedListTooltip,
+          tooltip: tr(context, (l) => l.rowList, kHomeFeedListTooltip),
           selected: layout == HomeFeedLayout.list,
           onTap: () => onChanged(HomeFeedLayout.list),
         ),
         _FeedLayoutIcon(
           key: const ValueKey('home-feed-grid'),
           icon: Icons.grid_view_rounded,
-          tooltip: kHomeFeedGridTooltip,
+          tooltip: tr(context, (l) => l.logoGrid, kHomeFeedGridTooltip),
           selected: layout == HomeFeedLayout.grid,
           onTap: () => onChanged(HomeFeedLayout.grid),
         ),
@@ -115,7 +116,7 @@ class HomeShopGridTile extends StatelessWidget {
                 children: [
                   Flexible(
                     child: Text(
-                      '${item.visitCount} ${item.visitCount == 1 ? 'visit' : 'visits'}',
+                      visitCountCopy(context, item.visitCount),
                       style: const TextStyle(color: AppColors.chocolate),
                       overflow: TextOverflow.ellipsis,
                     ),

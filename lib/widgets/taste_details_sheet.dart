@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/models.dart';
 import '../data/taste_stats.dart';
+import '../l10n/chrome.dart';
 import '../theme/tokens.dart';
 import 'grade_circle.dart';
 import 'shop_logo_circle.dart';
@@ -60,12 +61,12 @@ class TasteDetailsSheet extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      kTasteDetailsTitle,
+                      tr(context, (l) => l.tasteDetails, kTasteDetailsTitle),
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                   ),
                   IconButton(
-                    tooltip: kCloseTasteDetailsTooltip,
+                    tooltip: tr(context, (l) => l.close, kCloseTasteDetailsTooltip),
                     onPressed: () => Navigator.pop(context),
                     icon: const Icon(Icons.close_rounded),
                   ),
@@ -78,20 +79,29 @@ class TasteDetailsSheet extends StatelessWidget {
                 padding: kTasteSheetListPadding,
                 children: [
                   if (data.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.only(bottom: 8),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
                       child: Text(
-                        kNoDrinksYetCopy,
-                        style: TextStyle(color: AppColors.chocolate),
+                        tr(context, (l) => l.noDrinksYetShort, kNoDrinksYetCopy),
+                        style: const TextStyle(color: AppColors.chocolate),
                       ),
                     ),
                   _DetailRow(
-                    label: 'Avg ice',
+                    label: tr(context, (l) => l.avgIce, 'Avg ice'),
                     value: formatAveragePercent(data.averageIcePercent),
                   ),
                   _DetailRow(
-                    label: 'Most visited shop',
-                    value: data.mostVisitedShop?.shop.displayName ?? '—',
+                    label: tr(
+                      context,
+                      (l) => l.mostVisitedShop,
+                      'Most visited shop',
+                    ),
+                    value: data.mostVisitedShop == null
+                        ? '—'
+                        : shopLineName(
+                            data.mostVisitedShop!.shop,
+                            appLanguageOf(context),
+                          ),
                     valueWidget: data.mostVisitedShop == null
                         ? null
                         : ShopNameText(
@@ -103,8 +113,14 @@ class TasteDetailsSheet extends StatelessWidget {
                   ),
                   for (final row in data.favoriteShopsByBase)
                     _DetailRow(
-                      label: favoriteShopLabelForBase(row.drinkType),
-                      value: row.shop.displayName,
+                      label: tr(
+                        context,
+                        (l) => l.favoriteShopForBase(
+                          drinkTypeChromeLabel(context, row.drinkType),
+                        ),
+                        favoriteShopLabelForBase(row.drinkType),
+                      ),
+                      value: shopLineName(row.shop, appLanguageOf(context)),
                       trailing: ShopLetterOrLogo(
                         shop: row.shop,
                         band: row.band,
@@ -120,10 +136,14 @@ class TasteDetailsSheet extends StatelessWidget {
                       ),
                     ),
                   if (data.teaTypeRankings.isNotEmpty) ...[
-                    const Padding(
-                      padding: EdgeInsets.only(top: 4, bottom: 0),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4, bottom: 0),
                       child: Text(
-                        kTeaTypeRankingsLabel,
+                        tr(
+                          context,
+                          (l) => l.teaTypeRankings,
+                          kTeaTypeRankingsLabel,
+                        ),
                         style: TextStyle(
                           color: AppColors.chocolate,
                           fontSize: 12,
@@ -134,11 +154,11 @@ class TasteDetailsSheet extends StatelessWidget {
                       _TypeRankRow(row: row),
                   ],
                   _DetailRow(
-                    label: 'Average price',
+                    label: tr(context, (l) => l.averagePrice, 'Average price'),
                     value: formatAveragePrice(data.averagePrice),
                   ),
                   _DetailRow(
-                    label: 'Favorite topping',
+                    label: tr(context, (l) => l.favoriteTopping, 'Favorite topping'),
                     value: data.favoriteTopping ?? '—',
                     valueWidget: data.favoriteTopping == null
                         ? null
@@ -150,8 +170,14 @@ class TasteDetailsSheet extends StatelessWidget {
                           ),
                   ),
                   _DetailRow(
-                    label: 'Days since last drink',
-                    value: formatDaysSinceLastDrink(data.daysSinceLastDrink),
+                    label: tr(
+                      context,
+                      (l) => l.daysSinceLastDrink,
+                      'Days since last drink',
+                    ),
+                    value: data.daysSinceLastDrink == null
+                        ? '—'
+                        : dayCountCopy(context, data.daysSinceLastDrink!),
                   ),
                 ],
               ),

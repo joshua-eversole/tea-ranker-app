@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/models.dart';
 import '../data/taste_stats.dart';
+import '../l10n/chrome.dart';
 import '../theme/tokens.dart';
 import 'grade_circle.dart';
 import 'shop_logo_circle.dart';
@@ -43,16 +44,20 @@ class TasteStatsCard extends StatelessWidget {
               spacing: kTasteCardSpacing,
               children: [
                 _Stat(
-                  label: 'Avg sugar',
+                  label: tr(context, (l) => l.avgSugar, 'Avg sugar'),
                   value: '${data.averageSugarPercent ?? '—'}%',
                 ),
                 _Stat(
-                  label: 'Favorite base',
-                  value: data.favoriteBase ?? '—',
+                  label: tr(context, (l) => l.favoriteBase, 'Favorite base'),
+                  value: data.favoriteBase == null
+                      ? '—'
+                      : drinkTypeChromeLabel(context, data.favoriteBase),
                 ),
                 _Stat(
-                  label: 'Highest shop',
-                  value: highest == null ? '—' : highest.shop.displayName,
+                  label: tr(context, (l) => l.highestShop, 'Highest shop'),
+                  value: highest == null
+                      ? '—'
+                      : shopLineName(highest.shop, appLanguageOf(context)),
                   trailing: highest == null
                       ? const GradeOrDash(
                           band: null,
@@ -66,7 +71,7 @@ class TasteStatsCard extends StatelessWidget {
                         ),
                 ),
                 _Stat(
-                  label: kHighestTypeLabel,
+                  label: tr(context, (l) => l.highestType, kHighestTypeLabel),
                   value: highestType == null ? '—' : highestType.type.name,
                   trailing: GradeOrDash(
                     band: highestType?.band,
@@ -90,10 +95,14 @@ class TasteStatsCard extends StatelessWidget {
                   visualDensity: VisualDensity.compact,
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                 ),
-                child: const Text(
-                  kMoreTasteDetailsLabel,
-                  semanticsLabel: kOpenTasteDetailsHint,
-                  style: TextStyle(
+                child: Text(
+                  tr(context, (l) => l.moreTasteDetails, kMoreTasteDetailsLabel),
+                  semanticsLabel: tr(
+                    context,
+                    (l) => l.openTasteDetailsHint,
+                    kOpenTasteDetailsHint,
+                  ),
+                  style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     decoration: TextDecoration.underline,

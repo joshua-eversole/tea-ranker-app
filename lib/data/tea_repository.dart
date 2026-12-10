@@ -878,6 +878,25 @@ class TeaRepository extends ChangeNotifier {
     }
   }
 
+  /// Persist app language. Session value always updates; SQL is additive.
+  Future<void> updateAppLanguage(AppLanguage language) async {
+    final current = account;
+    if (current != null && current.appLanguage != language) {
+      account = current.copyWith(appLanguage: language);
+      notifyListeners();
+    }
+    final uid = userId;
+    if (uid == null) return;
+    try {
+      await _client
+          .from('profiles')
+          .update({'app_language': language.columnValue})
+          .eq('id', uid);
+    } catch (_) {
+      // Column may not exist until Joshua pastes the SQL. Session still holds.
+    }
+  }
+
   Future<void> updateToppingColor({
     required String toppingId,
     required String colorHex,

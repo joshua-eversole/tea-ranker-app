@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config.dart';
+import 'data/models.dart';
 import 'data/tea_repository.dart';
+import 'l10n/chrome.dart';
 import 'screens/drink_logger_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
@@ -80,13 +82,28 @@ class _TeaRankerAppState extends State<TeaRankerApp> {
       return MaterialApp(
         title: 'Tea Ranker',
         theme: buildTeaTheme(),
+        locale: const Locale('en'),
+        localizationsDelegates: teaL10nDelegates,
+        supportedLocales: teaL10nLocales,
         home: const SetupScreen(),
       );
     }
-    return MaterialApp.router(
-      title: 'Tea Ranker',
-      theme: buildTeaTheme(),
-      routerConfig: _router!,
+    return ListenableBuilder(
+      listenable: _repo!,
+      builder: (context, _) {
+        final language = _repo!.account?.appLanguage ?? AppLanguage.mix;
+        return AppLanguageScope(
+          language: language,
+          child: MaterialApp.router(
+            title: 'Tea Ranker',
+            theme: buildTeaTheme(),
+            locale: language.materialLocale,
+            localizationsDelegates: teaL10nDelegates,
+            supportedLocales: teaL10nLocales,
+            routerConfig: _router!,
+          ),
+        );
+      },
     );
   }
 }

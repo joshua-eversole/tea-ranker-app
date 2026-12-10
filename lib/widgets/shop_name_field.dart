@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../data/models.dart';
 import '../data/shop_search.dart';
+import '../l10n/chrome.dart';
 import '../theme/tokens.dart';
 
 export '../data/shop_search.dart';
@@ -77,9 +78,10 @@ class _ShopNameFieldState extends State<ShopNameField> {
   }
 
   void _pick(ShopRow shop) {
-    widget.controller.text = shop.displayName;
+    final line = shopLineName(shop, appLanguageOf(context));
+    widget.controller.text = line;
     widget.controller.selection = TextSelection.collapsed(
-      offset: shop.displayName.length,
+      offset: line.length,
     );
     widget.onChanged();
     if (_others.isNotEmpty) {
@@ -101,9 +103,9 @@ class _ShopNameFieldState extends State<ShopNameField> {
           controller: widget.controller,
           onChanged: _onTextChanged,
           textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(
-            labelText: 'Shop',
-            hintText: 'English or 中文',
+          decoration: InputDecoration(
+            labelText: tr(context, (l) => l.shop, 'Shop'),
+            hintText: tr(context, (l) => l.shopHint, 'English or 中文'),
             border: InputBorder.none,
             enabledBorder: InputBorder.none,
             focusedBorder: InputBorder.none,
@@ -124,13 +126,19 @@ class _ShopNameFieldState extends State<ShopNameField> {
                       color: AppColors.chocolate,
                     ),
                     title: Text(
-                      hit.shop.displayName,
+                      shopLineName(hit.shop, appLanguageOf(context)),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                     subtitle: hit.createdByAnotherUser
-                        ? const Text(kCreatedByAnotherUserSubtitle)
+                        ? Text(
+                            tr(
+                              context,
+                              (l) => l.createdByAnotherUser,
+                              kCreatedByAnotherUserSubtitle,
+                            ),
+                          )
                         : null,
                     onTap: () => _pick(hit.shop),
                   ),

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../data/hangouts.dart';
 import '../data/models.dart';
 import '../data/tea_repository.dart';
+import '../l10n/chrome.dart';
 import '../theme/tokens.dart';
 import '../widgets/tea_skeleton.dart';
 import 'friend_taste_screen.dart';
@@ -106,7 +107,12 @@ class _FriendHangoutDrinkScreenState extends State<FriendHangoutDrinkScreen> {
               ),
               Expanded(
                 child: Text(
-                  _drink!.shop?.displayName ?? _drink!.teaName,
+                  _drink!.shop == null
+                      ? _drink!.teaName
+                      : shopLineName(
+                          _drink!.shop!,
+                          appLanguageOf(context),
+                        ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.titleLarge,

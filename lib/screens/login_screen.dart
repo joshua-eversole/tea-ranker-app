@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data/tea_repository.dart';
+import '../l10n/chrome.dart';
 import '../theme/tokens.dart';
 import '../widgets/phone_frame.dart';
 
@@ -40,7 +41,9 @@ class _LoginScreenState extends State<LoginScreen> {
     } on AuthException catch (e) {
       setState(() => _error = authSignInMessage(e));
     } catch (e) {
-      setState(() => _error = 'Couldn’t sign in. Try again.');
+      setState(
+        () => _error = tr(context, (l) => l.signInFailed, 'Couldn’t sign in. Try again.'),
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -57,23 +60,27 @@ class _LoginScreenState extends State<LoginScreen> {
             children: [
               Text('Tea Ranker', style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: 8),
-              const Text(
-                'Sign in to your boba diary.',
-                style: TextStyle(color: AppColors.chocolate),
+              Text(
+                tr(context, (l) => l.signInSubtitle, 'Sign in to your boba diary.'),
+                style: const TextStyle(color: AppColors.chocolate),
               ),
               const SizedBox(height: 28),
               TextField(
                 controller: _email,
                 keyboardType: TextInputType.emailAddress,
                 autofillHints: const [AutofillHints.email],
-                decoration: const InputDecoration(labelText: 'Email'),
+                decoration: InputDecoration(
+                  labelText: tr(context, (l) => l.email, 'Email'),
+                ),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: _password,
                 obscureText: true,
                 autofillHints: const [AutofillHints.password],
-                decoration: const InputDecoration(labelText: 'Password'),
+                decoration: InputDecoration(
+                  labelText: tr(context, (l) => l.password, 'Password'),
+                ),
               ),
               if (_error != null) ...[
                 const SizedBox(height: 12),
@@ -82,12 +89,18 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 24),
               FilledButton(
                 onPressed: _busy ? null : _submit,
-                child: Text(_busy ? 'Signing in…' : 'Sign in'),
+                child: Text(
+                  _busy
+                      ? tr(context, (l) => l.signingIn, 'Signing in…')
+                      : tr(context, (l) => l.signIn, 'Sign in'),
+                ),
               ),
               const SizedBox(height: 12),
               TextButton(
                 onPressed: () => context.go('/signup'),
-                child: const Text('Need an account? Sign up'),
+                child: Text(
+                  tr(context, (l) => l.needAccount, 'Need an account? Sign up'),
+                ),
               ),
             ],
           ),

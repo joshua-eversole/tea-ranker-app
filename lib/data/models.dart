@@ -1,3 +1,5 @@
+import 'package:flutter/widgets.dart';
+
 import '../grading/grade.dart';
 import 'tea_types.dart';
 
@@ -26,6 +28,49 @@ enum HomeFeedLayout {
 const kHomeFeedLayoutSqlHint =
     'Paste supabase/profiles_home_feed_layout.sql in the Supabase SQL editor.';
 
+/// Profile language: English chrome, Traditional Chinese chrome, or Mix.
+enum AppLanguage {
+  en,
+  zh,
+  mix;
+
+  String get columnValue => name;
+
+  static AppLanguage fromColumn(String? raw) {
+    switch (raw?.trim().toLowerCase()) {
+      case 'en':
+        return AppLanguage.en;
+      case 'zh':
+        return AppLanguage.zh;
+      default:
+        return AppLanguage.mix;
+    }
+  }
+
+  /// Mix and English both use English chrome. zh uses zh_Hant.
+  Locale get materialLocale => this == AppLanguage.zh
+      ? const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant')
+      : const Locale('en');
+}
+
+const kAppLanguageSqlHint =
+    'Paste supabase/profiles_app_language.sql in the Supabase SQL editor.';
+
+/// One-line shop name for the current language. Autocomplete still matches
+/// English, Chinese, and the mix `English / 中文` form.
+String shopLineName(ShopRow shop, AppLanguage language) {
+  final en = shop.englishName;
+  final zh = shop.chineseName;
+  switch (language) {
+    case AppLanguage.en:
+      return en ?? zh ?? '';
+    case AppLanguage.zh:
+      return zh ?? en ?? '';
+    case AppLanguage.mix:
+      return shop.displayName;
+  }
+}
+
 class ProfileRow {
   const ProfileRow({
     required this.id,
@@ -34,6 +79,7 @@ class ProfileRow {
     this.defaultIcePercent = 50,
     this.favoriteDrink,
     this.homeFeedLayout = HomeFeedLayout.list,
+    this.appLanguage = AppLanguage.mix,
   });
   final String id;
   final String username;
@@ -45,6 +91,9 @@ class ProfileRow {
 
   /// Home shop feed layout. Default row list. Persisted on profiles.
   final HomeFeedLayout homeFeedLayout;
+
+  /// UI language. Default mix. Persisted on profiles.
+  final AppLanguage appLanguage;
 
   factory ProfileRow.fromMap(Map<String, dynamic> map) => ProfileRow(
     id: map['id'] as String,
@@ -59,6 +108,7 @@ class ProfileRow {
     homeFeedLayout: HomeFeedLayout.fromColumn(
       map['home_feed_layout'] as String?,
     ),
+    appLanguage: AppLanguage.fromColumn(map['app_language'] as String?),
   );
 
   ProfileRow copyWith({
@@ -68,6 +118,7 @@ class ProfileRow {
     String? favoriteDrink,
     bool clearFavoriteDrink = false,
     HomeFeedLayout? homeFeedLayout,
+    AppLanguage? appLanguage,
   }) {
     return ProfileRow(
       id: id,
@@ -78,6 +129,7 @@ class ProfileRow {
           ? null
           : (favoriteDrink ?? this.favoriteDrink),
       homeFeedLayout: homeFeedLayout ?? this.homeFeedLayout,
+      appLanguage: appLanguage ?? this.appLanguage,
     );
   }
 }

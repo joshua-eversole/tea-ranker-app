@@ -190,11 +190,15 @@ bool teaTypeNameAlreadyEndsWithTea(String name) {
 
 /// `with {Type} Tea` or `with {Type} Tea - {note}`. Null when no type.
 /// Does not double “Tea” if [typeName] already ends with Tea.
-String? teaTypeCardLine({String? typeName, String? note}) {
+String? teaTypeCardLine({
+  String? typeName,
+  String? note,
+  String Function(String labeled)? formatWith,
+}) {
   final name = typeName?.trim();
   if (name == null || name.isEmpty) return null;
   final labeled = teaTypeNameAlreadyEndsWithTea(name) ? name : '$name Tea';
-  final withType = 'with $labeled';
+  final withType = formatWith?.call(labeled) ?? 'with $labeled';
   final n = note?.trim();
   if (n == null || n.isEmpty) return withType;
   return '$withType - $n';

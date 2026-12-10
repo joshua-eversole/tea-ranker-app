@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../grading/grade.dart';
+import '../l10n/chrome.dart';
 import '../theme/tokens.dart';
 
 const kSubratingSkipHint = 'Optional. Tap a letter, tap again to skip.';
@@ -166,9 +167,9 @@ class SubratingBlock extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 12),
-        const Text(
-          kSubratingSkipHint,
-          style: TextStyle(color: AppColors.chocolate, fontSize: 12),
+        Text(
+          tr(context, (l) => l.subratingSkipHint, kSubratingSkipHint),
+          style: const TextStyle(color: AppColors.chocolate, fontSize: 12),
         ),
         const SizedBox(height: 4),
         _SubratingRow(
@@ -197,6 +198,19 @@ class SubratingBlock extends StatelessWidget {
   }
 }
 
+String _subratingLabel(BuildContext context, SubratingKind kind) {
+  switch (kind) {
+    case SubratingKind.tea:
+      return tr(context, (l) => l.subratingTea, kind.label);
+    case SubratingKind.toppings:
+      return tr(context, (l) => l.subratingToppings, kind.label);
+    case SubratingKind.taste:
+      return tr(context, (l) => l.subratingTaste, kind.label);
+    case SubratingKind.price:
+      return tr(context, (l) => l.subratingPrice, kind.label);
+  }
+}
+
 class _SubratingRow extends StatelessWidget {
   const _SubratingRow({
     required this.kind,
@@ -217,7 +231,7 @@ class _SubratingRow extends StatelessWidget {
           SizedBox(
             width: 76,
             child: Text(
-              kind.label,
+              _subratingLabel(context, kind),
               style: const TextStyle(
                 fontWeight: FontWeight.w600,
                 fontSize: 13,

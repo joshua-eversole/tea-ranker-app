@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/chrome.dart';
 import 'brewing_screen.dart';
 
 class MapScreen extends StatelessWidget {
@@ -7,10 +8,13 @@ class MapScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const BrewingScreen(
-      headline: 'Map is brewing.',
-      subhead:
-          'Shop pins on a real map are next — your log stays private until then.',
+    return BrewingScreen(
+      headline: tr(context, (l) => l.mapBrewing, 'Map is brewing.'),
+      subhead: tr(
+        context,
+        (l) => l.mapBrewingSub,
+        'Shop pins on a real map are next — your log stays private until then.',
+      ),
     );
   }
 }
