@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../data/models.dart';
+import '../l10n/chrome.dart';
 import '../theme/tokens.dart';
 import 'drink_visit_facts.dart';
 import 'grade_circle.dart';
@@ -13,11 +14,13 @@ import 'with_companions_line.dart';
 const kVisitEditTooltip = 'Edit';
 const kVisitDeleteTooltip = 'Delete';
 
-/// `{Drink name} @ {shop display name}` when a shop is set.
-String drinkOverviewHeadline(DrinkEntryRow drink) {
-  final shop = drink.shop?.displayName.trim();
-  if (shop == null || shop.isEmpty) return drink.teaName;
-  return '${drink.teaName} @ $shop';
+/// `{Drink name} @ {shop line name}` when a shop is set.
+String drinkOverviewHeadline(DrinkEntryRow drink, [AppLanguage? language]) {
+  final shop = drink.shop;
+  if (shop == null) return drink.teaName;
+  final line = shopLineName(shop, language ?? AppLanguage.mix).trim();
+  if (line.isEmpty) return drink.teaName;
+  return '${drink.teaName} @ $line';
 }
 
 Future<void> showDrinkVisitOverview({
@@ -72,7 +75,9 @@ class DrinkVisitOverview extends StatelessWidget {
   Widget build(BuildContext context) {
     final letter = drink.letter?.letter ?? '—';
     final notes = drink.notes?.trim();
-    final shop = drink.shop?.displayName.trim();
+    final shop = drink.shop == null
+        ? ''
+        : shopLineName(drink.shop!, appLanguageOf(context)).trim();
     final date = DateFormat.yMMMd().format(drink.loggedAt);
     return SafeArea(
       child: Padding(
@@ -103,7 +108,7 @@ class DrinkVisitOverview extends StatelessWidget {
                         width: AppLayout.minTap,
                         height: AppLayout.minTap,
                         child: IconButton(
-                          tooltip: kVisitEditTooltip,
+                          tooltip: tr(context, (l) => l.edit, kVisitEditTooltip),
                           onPressed: onEdit,
                           icon: const Icon(Icons.edit_outlined),
                         ),
@@ -112,7 +117,7 @@ class DrinkVisitOverview extends StatelessWidget {
                         width: AppLayout.minTap,
                         height: AppLayout.minTap,
                         child: IconButton(
-                          tooltip: kVisitDeleteTooltip,
+                          tooltip: tr(context, (l) => l.delete, kVisitDeleteTooltip),
                           onPressed: onDelete,
                           icon: const Icon(Icons.delete_outline),
                         ),
@@ -149,7 +154,7 @@ class DrinkVisitOverview extends StatelessWidget {
                                 color: AppColors.boba,
                               ),
                             ),
-                            if (shop != null && shop.isNotEmpty)
+                            if (shop.isNotEmpty)
                               TextSpan(
                                 text: ' @ $shop',
                                 style: const TextStyle(

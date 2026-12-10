@@ -37,10 +37,11 @@ class ToppingChip extends StatelessWidget {
     Key? key,
     VoidCallback? onTap,
     bool compact = false,
+    String? label,
   }) {
     return ToppingChip.outlinedAction(
       key: key,
-      label: kAddNewChipLabel,
+      label: label ?? kAddNewChipLabel,
       compact: compact,
       onTap: onTap,
     );

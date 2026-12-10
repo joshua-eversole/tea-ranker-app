@@ -8,6 +8,7 @@ import '../data/models.dart';
 import '../data/social.dart';
 import '../data/tea_repository.dart';
 import '../data/tea_types.dart';
+import '../l10n/chrome.dart';
 import '../grading/grade.dart';
 import '../theme/tokens.dart';
 import '../widgets/base_toggles.dart';
@@ -20,8 +21,14 @@ import '../widgets/grade_picker.dart';
 import '../widgets/logger_toppings_picker.dart';
 import '../widgets/with_companions_line.dart';
 
-String drinkLoggerTitle({required bool editing}) =>
-    editing ? 'Edit drink' : 'Log a drink';
+String drinkLoggerTitle({required bool editing, BuildContext? context}) {
+  if (context == null) {
+    return editing ? 'Edit drink' : 'Log a drink';
+  }
+  return editing
+      ? tr(context, (l) => l.editDrink, 'Edit drink')
+      : tr(context, (l) => l.logDrink, 'Log a drink');
+}
 
 const kFixedLevelLabel = 'Fixed';
 
@@ -152,7 +159,10 @@ class _DrinkLoggerScreenState extends State<DrinkLoggerScreen> {
       }
       return;
     }
-    _shop.text = entry.shop?.displayName ?? '';
+    final language = widget.repo.account?.appLanguage ?? AppLanguage.mix;
+    _shop.text = entry.shop == null
+        ? ''
+        : shopLineName(entry.shop!, language);
     _tea.text = entry.teaName;
     _price.text = entry.price == entry.price.roundToDouble()
         ? entry.price.round().toString()
@@ -328,7 +338,13 @@ class _DrinkLoggerScreenState extends State<DrinkLoggerScreen> {
       if (!mounted) return;
       setState(() => _selected.add(row.id));
     } catch (e) {
-      setState(() => _banner = 'Couldn’t add that topping.');
+      setState(
+        () => _banner = tr(
+          context,
+          (l) => l.addToppingFailed,
+          'Couldn’t add that topping.',
+        ),
+      );
     }
   }
 
@@ -344,8 +360,11 @@ class _DrinkLoggerScreenState extends State<DrinkLoggerScreen> {
         id = row.id;
       } catch (_) {
         setState(
-          () => _banner =
-              'Couldn’t save that tea type. Paste supabase/tea_types.sql first.',
+          () => _banner = tr(
+            context,
+            (l) => l.saveTeaTypeFailed,
+            'Couldn’t save that tea type. Paste supabase/tea_types.sql first.',
+          ),
         );
         return;
       }
@@ -376,8 +395,11 @@ class _DrinkLoggerScreenState extends State<DrinkLoggerScreen> {
       setState(() => _teaTypeId = row.id);
     } catch (_) {
       setState(
-        () => _banner =
-            'Couldn’t add that tea type. Paste supabase/tea_types.sql first.',
+        () => _banner = tr(
+          context,
+          (l) => l.addTeaTypeFailed,
+          'Couldn’t add that tea type. Paste supabase/tea_types.sql first.',
+        ),
       );
     }
   }
@@ -448,7 +470,11 @@ class _DrinkLoggerScreenState extends State<DrinkLoggerScreen> {
     } catch (e) {
       setState(
         () =>
-            _banner = 'Couldn’t save this drink. Check the form and try again.',
+            _banner = tr(
+              context,
+              (l) => l.saveDrinkFailed,
+              'Couldn’t save this drink. Check the form and try again.',
+            ),
       );
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -481,7 +507,7 @@ class _DrinkLoggerScreenState extends State<DrinkLoggerScreen> {
                         icon: const Icon(Icons.close),
                       ),
                       Text(
-                        drinkLoggerTitle(editing: true),
+                        drinkLoggerTitle(editing: true, context: context),
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
                     ],
@@ -491,10 +517,14 @@ class _DrinkLoggerScreenState extends State<DrinkLoggerScreen> {
               Expanded(
                 child: Center(
                   child: _missingEdit
-                      ? const Padding(
-                          padding: EdgeInsets.all(24),
+                      ? Padding(
+                          padding: const EdgeInsets.all(24),
                           child: Text(
-                            'That visit isn’t in your log.',
+                            tr(
+                              context,
+                              (l) => l.visitMissing,
+                              'That visit isn’t in your log.',
+                            ),
                             textAlign: TextAlign.center,
                           ),
                         )
@@ -523,7 +553,10 @@ class _DrinkLoggerScreenState extends State<DrinkLoggerScreen> {
                       icon: const Icon(Icons.close),
                     ),
                     Text(
-                      drinkLoggerTitle(editing: widget.isEditing),
+                      drinkLoggerTitle(
+                        editing: widget.isEditing,
+                        context: context,
+                      ),
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                   ],
@@ -537,7 +570,7 @@ class _DrinkLoggerScreenState extends State<DrinkLoggerScreen> {
                 actions: [
                   TextButton(
                     onPressed: () => setState(() => _banner = null),
-                    child: const Text('Dismiss'),
+                    child: Text(tr(context, (l) => l.dismiss, 'Dismiss')),
                   ),
                 ],
               ),
@@ -549,7 +582,9 @@ class _DrinkLoggerScreenState extends State<DrinkLoggerScreen> {
                     child: ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: const Icon(Icons.calendar_today_outlined),
-                      title: const Text('Date visited'),
+                      title: Text(
+                        tr(context, (l) => l.dateVisited, 'Date visited'),
+                      ),
                       subtitle: Text(DateFormat.yMMMEd().format(_day)),
                       onTap: _pickDay,
                     ),
@@ -568,8 +603,8 @@ class _DrinkLoggerScreenState extends State<DrinkLoggerScreen> {
                     child: TextField(
                       controller: _tea,
                       onChanged: (_) => setState(() {}),
-                      decoration: const InputDecoration(
-                        labelText: 'Drink',
+                      decoration: InputDecoration(
+                        labelText: tr(context, (l) => l.drink, 'Drink'),
                         border: InputBorder.none,
                         enabledBorder: InputBorder.none,
                         focusedBorder: InputBorder.none,
@@ -588,8 +623,8 @@ class _DrinkLoggerScreenState extends State<DrinkLoggerScreen> {
                         FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                       ],
                       onChanged: (_) => setState(() {}),
-                      decoration: const InputDecoration(
-                        labelText: 'Price',
+                      decoration: InputDecoration(
+                        labelText: tr(context, (l) => l.price, 'Price'),
                         prefixText: 'NT\$ ',
                         hintText: '65',
                         border: InputBorder.none,
@@ -604,9 +639,9 @@ class _DrinkLoggerScreenState extends State<DrinkLoggerScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Tea type',
-                          style: TextStyle(fontWeight: FontWeight.w600),
+                        Text(
+                          tr(context, (l) => l.teaType, 'Tea type'),
+                          style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
                         const SizedBox(height: 8),
                         TeaTypePrimaryRow(
@@ -631,9 +666,9 @@ class _DrinkLoggerScreenState extends State<DrinkLoggerScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Base',
-                          style: TextStyle(fontWeight: FontWeight.w600),
+                        Text(
+                          tr(context, (l) => l.base, 'Base'),
+                          style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
                         const SizedBox(height: 8),
                         BaseToggles(
@@ -651,7 +686,7 @@ class _DrinkLoggerScreenState extends State<DrinkLoggerScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         _LevelSliderRow(
-                          label: 'Sugar',
+                          label: tr(context, (l) => l.sugar, 'Sugar'),
                           value: _sugar,
                           strongColor: AppColors.sugarRed,
                           fixed: _sugarFixed,
@@ -665,7 +700,7 @@ class _DrinkLoggerScreenState extends State<DrinkLoggerScreen> {
                           },
                         ),
                         _LevelSliderRow(
-                          label: 'Ice',
+                          label: tr(context, (l) => l.ice, 'Ice'),
                           value: _ice,
                           strongColor: AppColors.iceBlue,
                           fixed: _iceFixed,
@@ -686,9 +721,9 @@ class _DrinkLoggerScreenState extends State<DrinkLoggerScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Toppings',
-                          style: TextStyle(fontWeight: FontWeight.w600),
+                        Text(
+                          tr(context, (l) => l.toppings, 'Toppings'),
+                          style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
                         const SizedBox(height: 8),
                         LoggerToppingsPicker(
@@ -709,9 +744,9 @@ class _DrinkLoggerScreenState extends State<DrinkLoggerScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Grade',
-                          style: TextStyle(fontWeight: FontWeight.w600),
+                        Text(
+                          tr(context, (l) => l.grade, 'Grade'),
+                          style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
                         const SizedBox(height: 10),
                         GradeSegments(
@@ -748,8 +783,12 @@ class _DrinkLoggerScreenState extends State<DrinkLoggerScreen> {
                       controller: _notes,
                       minLines: 2,
                       maxLines: 5,
-                      decoration: const InputDecoration(
-                        labelText: 'Notes (optional)',
+                      decoration: InputDecoration(
+                        labelText: tr(
+                          context,
+                          (l) => l.notesOptional,
+                          'Notes (optional)',
+                        ),
                         border: InputBorder.none,
                         enabledBorder: InputBorder.none,
                         focusedBorder: InputBorder.none,
@@ -761,7 +800,9 @@ class _DrinkLoggerScreenState extends State<DrinkLoggerScreen> {
                   _Section(
                     child: ListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text(kWithAnyoneLabel),
+                      title: Text(
+                        tr(context, (l) => l.withAnyone, kWithAnyoneLabel),
+                      ),
                       subtitle: _companionIds.isEmpty
                           ? null
                           : Text(
@@ -788,7 +829,11 @@ class _DrinkLoggerScreenState extends State<DrinkLoggerScreen> {
                   height: AppLayout.minTap,
                   child: FilledButton(
                     onPressed: _canSave ? _save : null,
-                    child: Text(_saving ? 'Saving…' : 'Save'),
+                    child: Text(
+                      _saving
+                          ? tr(context, (l) => l.saving, 'Saving…')
+                          : tr(context, (l) => l.save, 'Save'),
+                    ),
                   ),
                 ),
               ),
@@ -852,10 +897,13 @@ class _LevelSliderRow extends StatelessWidget {
           children: [
             Checkbox(
               value: fixed,
-              semanticLabel: kFixedLevelLabel,
+              semanticLabel: tr(context, (l) => l.fixed, kFixedLevelLabel),
               onChanged: (v) => onFixed(v ?? false),
             ),
-            const Text(kFixedLevelLabel, style: TextStyle(fontSize: 12)),
+            Text(
+              tr(context, (l) => l.fixed, kFixedLevelLabel),
+              style: const TextStyle(fontSize: 12),
+            ),
           ],
         ),
       ],

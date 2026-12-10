@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/hangouts.dart';
 import '../data/models.dart';
 import '../data/social.dart';
+import '../l10n/chrome.dart';
 import '../theme/tokens.dart';
 
 class WithCompanionsLine extends StatelessWidget {
@@ -29,9 +30,9 @@ class WithCompanionsLine extends StatelessWidget {
         spacing: 0,
         runSpacing: 4,
         children: [
-          const Text(
-            'With ',
-            style: TextStyle(color: AppColors.chocolate, fontSize: 13),
+          Text(
+            tr(context, (l) => l.withPrefix, 'With '),
+            style: const TextStyle(color: AppColors.chocolate, fontSize: 13),
           ),
           for (var i = 0; i < named.length; i++) ...[
             _Name(
@@ -122,7 +123,7 @@ class _CompanionsSheetState extends State<_CompanionsSheet> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              kWithAnyoneLabel,
+              tr(context, (l) => l.withAnyone, kWithAnyoneLabel),
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
@@ -163,7 +164,7 @@ class _CompanionsSheetState extends State<_CompanionsSheet> {
               ),
             FilledButton(
               onPressed: () => Navigator.pop(context, _selected),
-              child: const Text(kHangoutSheetDoneLabel),
+              child: Text(tr(context, (l) => l.save, kHangoutSheetDoneLabel)),
             ),
           ],
         ),

@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../data/models.dart';
 import '../data/shop_brands.dart';
+import '../l10n/chrome.dart';
 import '../theme/logo_palette.dart';
 import '../theme/tokens.dart';
 import '../theme/topping_colors.dart';
@@ -166,33 +167,45 @@ class _ShopChromeSheetState extends State<_ShopChromeSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              kEditShopSheetTitle,
+              tr(context, (l) => l.editShop, kEditShopSheetTitle),
               style: Theme.of(context).textTheme.titleMedium,
             ),
             if (widget.shop != null) ...[
               const SizedBox(height: 12),
               TextField(
                 controller: _name,
-                decoration: const InputDecoration(labelText: 'English'),
+                decoration: InputDecoration(
+                  labelText: tr(context, (l) => l.englishName, 'English'),
+                ),
                 textCapitalization: TextCapitalization.words,
                 onChanged: (_) => setState(() {}),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: _nameZh,
-                decoration: const InputDecoration(labelText: '中文'),
+                decoration: InputDecoration(
+                  labelText: tr(context, (l) => l.chineseName, '中文'),
+                ),
                 onChanged: (_) => setState(() {}),
               ),
             ],
             const SizedBox(height: 16),
             Text(
-              kPickMainColorTitle,
+              tr(context, (l) => l.pickMainColor, kPickMainColorTitle),
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 12),
             FilledButton.tonal(
               onPressed: _picking ? null : _pickLogo,
-              child: Text(_picking ? '…' : kAddOrReplaceLogoTooltip),
+              child: Text(
+                _picking
+                    ? '…'
+                    : tr(
+                        context,
+                        (l) => l.addOrReplaceLogo,
+                        kAddOrReplaceLogoTooltip,
+                      ),
+              ),
             ),
             if (_canRecolor) ...[
               if (_palette.isNotEmpty) ...[
@@ -224,9 +237,9 @@ class _ShopChromeSheetState extends State<_ShopChromeSheet> {
                 ),
               ],
               const SizedBox(height: 16),
-              const Text(
-                kCustomRgbLabel,
-                style: TextStyle(fontWeight: FontWeight.w600),
+              Text(
+                tr(context, (l) => l.customRgb, kCustomRgbLabel),
+                style: const TextStyle(fontWeight: FontWeight.w600),
               ),
               _ChannelSlider(
                 label: 'R',
@@ -256,8 +269,8 @@ class _ShopChromeSheetState extends State<_ShopChromeSheet> {
                   FilteringTextInputFormatter.allow(RegExp(r'[#0-9a-fA-F]')),
                   LengthLimitingTextInputFormatter(7),
                 ],
-                decoration: const InputDecoration(
-                  labelText: 'Hex',
+                decoration: InputDecoration(
+                  labelText: tr(context, (l) => l.hex, 'Hex'),
                   hintText: '#C5E1A5',
                 ),
                 onChanged: _applyHex,
@@ -266,19 +279,19 @@ class _ShopChromeSheetState extends State<_ShopChromeSheet> {
             const SizedBox(height: 8),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text(kTintHomeRowLabel),
+              title: Text(tr(context, (l) => l.tintHomeRow, kTintHomeRowLabel)),
               value: _tintHome,
               onChanged: (v) => setState(() => _tintHome = v),
             ),
             Text(
-              kTintStrengthLabel,
+              tr(context, (l) => l.tintStrength, kTintStrengthLabel),
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
             Row(
               children: [
                 Expanded(
                   child: Semantics(
-                    label: kTintStrengthLabel,
+                    label: tr(context, (l) => l.tintStrength, kTintStrengthLabel),
                     value: '$_tintStrength%',
                     child: Slider(
                       min: 0,
@@ -302,7 +315,7 @@ class _ShopChromeSheetState extends State<_ShopChromeSheet> {
               children: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Cancel'),
+                  child: Text(tr(context, (l) => l.cancel, 'Cancel')),
                 ),
                 const Spacer(),
                 FilledButton(
@@ -323,7 +336,7 @@ class _ShopChromeSheetState extends State<_ShopChromeSheet> {
                             ),
                           );
                         },
-                  child: const Text('Save'),
+                  child: Text(tr(context, (l) => l.save, 'Save')),
                 ),
               ],
             ),

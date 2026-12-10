@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../data/models.dart';
-import '../data/tea_types.dart';
+import '../l10n/chrome.dart';
 import '../theme/tokens.dart';
 
 /// Sugar %, ice %, date. Omits a % when that level is Fixed (null).
@@ -59,7 +59,7 @@ class DrinkVisitFacts extends StatelessWidget {
       if (includePriceAndBase)
         DrinkIconFact(
           icon: Icons.local_cafe_outlined,
-          text: drinkTypeShortLabel(drink.drinkType),
+          text: drinkTypeShortChrome(context, drink.drinkType),
           iconSize: iconSize,
           spacious: spacious,
         ),

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../data/models.dart';
+import '../l10n/chrome.dart';
 
-/// One line: `English / 中文`, English only, or 中文 only. Never two lines.
+/// One line for the current language. Never two lines.
 class ShopNameText extends StatelessWidget {
   const ShopNameText({
     super.key,
@@ -16,7 +17,7 @@ class ShopNameText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(
-      shop.displayName,
+      shopLineName(shop, appLanguageOf(context)),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: nameStyle ??

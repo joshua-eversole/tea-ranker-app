@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/chrome.dart';
 import '../theme/tokens.dart';
 
 /// Evenly spaced Home / Map / Social / Profile pills.
@@ -20,22 +21,30 @@ class TeaNavBar extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onSelect;
 
-  static const tabs = <(IconData, String)>[
-    (Icons.home_rounded, 'Home'),
-    (Icons.map_rounded, 'Map'),
-    (Icons.groups_rounded, 'Social'),
-    (Icons.person_rounded, 'Profile'),
+  static const tabIcons = <IconData>[
+    Icons.home_rounded,
+    Icons.map_rounded,
+    Icons.groups_rounded,
+    Icons.person_rounded,
+  ];
+
+  List<String> _labels(BuildContext context) => [
+    tr(context, (l) => l.navHome, 'Home'),
+    tr(context, (l) => l.navMap, 'Map'),
+    tr(context, (l) => l.navSocial, 'Social'),
+    tr(context, (l) => l.navProfile, 'Profile'),
   ];
 
   @override
   Widget build(BuildContext context) {
+    final labels = _labels(context);
     return Row(
       children: [
-        for (var i = 0; i < tabs.length; i++)
+        for (var i = 0; i < tabIcons.length; i++)
           Expanded(
             child: _TeaNavTab(
-              icon: tabs[i].$1,
-              label: tabs[i].$2,
+              icon: tabIcons[i],
+              label: labels[i],
               selected: selectedIndex == i,
               onTap: () => onSelect(i),
             ),

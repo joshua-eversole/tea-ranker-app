@@ -6,15 +6,17 @@ import '../data/models.dart';
 import '../data/social.dart';
 import '../data/tea_repository.dart';
 import '../data/tea_types.dart';
+import '../l10n/chrome.dart';
 import '../theme/tokens.dart';
 import '../theme/topping_colors.dart';
+import '../widgets/app_language_control.dart';
 import '../widgets/percent_slider.dart';
 import '../widgets/taste_stats_card.dart';
 import '../widgets/topping_chip.dart';
 import '../widgets/topping_color_picker.dart';
 
 /// Hardcoded display; bump `v. 0.{PR}` on every new Origin PR.
-const kAppDisplayVersion = 'v. 0.35';
+const kAppDisplayVersion = 'v. 0.36';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key, required this.repo});
@@ -39,7 +41,7 @@ class ProfileScreen extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      'Profile',
+                      tr(context, (l) => l.profileTitle, 'Profile'),
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                   ),
@@ -53,9 +55,9 @@ class ProfileScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Username',
-                        style: TextStyle(color: AppColors.chocolate),
+                      Text(
+                        tr(context, (l) => l.username, 'Username'),
+                        style: const TextStyle(color: AppColors.chocolate),
                       ),
                       const SizedBox(height: 4),
                       Text(
@@ -66,9 +68,9 @@ class ProfileScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      const Text(
-                        'Email',
-                        style: TextStyle(color: AppColors.chocolate),
+                      Text(
+                        tr(context, (l) => l.email, 'Email'),
+                        style: const TextStyle(color: AppColors.chocolate),
                       ),
                       const SizedBox(height: 4),
                       Text(email),
@@ -78,6 +80,11 @@ class ProfileScreen extends StatelessWidget {
                         repo: repo,
                         initial: repo.account?.favoriteDrink ?? '',
                       ),
+                      const SizedBox(height: 16),
+                      AppLanguageControl(
+                        value: repo.account?.appLanguage ?? AppLanguage.mix,
+                        onChanged: repo.updateAppLanguage,
+                      ),
                     ],
                   ),
                 ),
@@ -85,7 +92,7 @@ class ProfileScreen extends StatelessWidget {
               if (data != null) ...[
                 const SizedBox(height: 24),
                 Text(
-                  'Taste Profile',
+                  tr(context, (l) => l.tasteProfile, 'Taste Profile'),
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),
@@ -97,7 +104,7 @@ class ProfileScreen extends StatelessWidget {
               ],
               const SizedBox(height: 24),
               Text(
-                'Drink defaults',
+                tr(context, (l) => l.drinkDefaults, 'Drink defaults'),
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 8),
@@ -111,14 +118,14 @@ class ProfileScreen extends StatelessWidget {
               ),
               const SizedBox(height: 24),
               Text(
-                'Topping colors',
+                tr(context, (l) => l.toppingColors, 'Topping colors'),
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 8),
               _ToppingColorSettings(repo: repo),
               const SizedBox(height: 24),
               Text(
-                'Tea type colors',
+                tr(context, (l) => l.teaTypeColors, 'Tea type colors'),
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 8),
@@ -129,13 +136,16 @@ class ProfileScreen extends StatelessWidget {
                   await repo.signOut();
                   if (context.mounted) context.go('/login');
                 },
-                child: const Text('Sign out'),
+                child: Text(tr(context, (l) => l.signOut, 'Sign out')),
               ),
               const SizedBox(height: 32),
-              const Center(
+              Center(
                 child: Text(
-                  'Tea Ranker · PWA',
-                  style: TextStyle(color: AppColors.chocolate, fontSize: 12),
+                  tr(context, (l) => l.appFooter, 'Tea Ranker · PWA'),
+                  style: const TextStyle(
+                    color: AppColors.chocolate,
+                    fontSize: 12,
+                  ),
                 ),
               ),
             ],
@@ -203,7 +213,11 @@ class _FavoriteDrinkFieldState extends State<_FavoriteDrinkField> {
     } catch (_) {
       if (mounted) {
         setState(() {
-          _error = 'Couldn’t save favorite drink. $kFavoriteDrinkSqlHint';
+          _error = tr(
+            context,
+            (l) => l.saveFavoriteFailed,
+            'Couldn’t save favorite drink. $kFavoriteDrinkSqlHint',
+          );
         });
       }
     } finally {
@@ -216,9 +230,9 @@ class _FavoriteDrinkFieldState extends State<_FavoriteDrinkField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          kFavoriteDrinkLabel,
-          style: TextStyle(color: AppColors.chocolate),
+        Text(
+          tr(context, (l) => l.favoriteDrink, kFavoriteDrinkLabel),
+          style: const TextStyle(color: AppColors.chocolate),
         ),
         const SizedBox(height: 8),
         TextField(
@@ -226,8 +240,8 @@ class _FavoriteDrinkFieldState extends State<_FavoriteDrinkField> {
           maxLength: kFavoriteDrinkMaxLength,
           maxLines: 1,
           textInputAction: TextInputAction.done,
-          decoration: const InputDecoration(
-            hintText: kFavoriteDrinkHint,
+          decoration: InputDecoration(
+            hintText: tr(context, (l) => l.favoriteDrinkHint, kFavoriteDrinkHint),
             counterText: '',
           ),
           onSubmitted: (_) => _persist(),
@@ -281,8 +295,11 @@ class _DefaultSlidersState extends State<_DefaultSliders> {
     } catch (_) {
       if (mounted) {
         setState(() {
-          _error =
-              'Couldn’t save defaults. Paste supabase/zh_only_shops_and_profile_defaults.sql in the Supabase SQL editor.';
+          _error = tr(
+            context,
+            (l) => l.saveDefaultsFailed,
+            'Couldn’t save defaults. Paste supabase/zh_only_shops_and_profile_defaults.sql in the Supabase SQL editor.',
+          );
         });
       }
     }
@@ -296,19 +313,23 @@ class _DefaultSlidersState extends State<_DefaultSliders> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'New logs start at these sugar and ice levels.',
-              style: TextStyle(color: AppColors.chocolate),
+            Text(
+              tr(
+                context,
+                (l) => l.drinkDefaultsHint,
+                'New logs start at these sugar and ice levels.',
+              ),
+              style: const TextStyle(color: AppColors.chocolate),
             ),
             PercentGradientSlider(
-              label: 'Default sugar',
+              label: tr(context, (l) => l.defaultSugar, 'Default sugar'),
               value: _sugar,
               strongColor: AppColors.sugarRed,
               onChanged: (v) => setState(() => _sugar = v),
               onChangeEnd: (_) => _persist(),
             ),
             PercentGradientSlider(
-              label: 'Default ice',
+              label: tr(context, (l) => l.defaultIce, 'Default ice'),
               value: _ice,
               strongColor: AppColors.iceBlue,
               onChanged: (v) => setState(() => _ice = v),
@@ -345,9 +366,13 @@ class _ToppingColorSettings extends StatelessWidget {
     } catch (_) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'Couldn’t save that color. Paste supabase/toppings_color_hex.sql and supabase/toppings_color_intensity.sql in the Supabase SQL editor.',
+              tr(
+                context,
+                (l) => l.saveToppingColorFailed,
+                'Couldn’t save that color. Paste supabase/toppings_color_hex.sql and supabase/toppings_color_intensity.sql in the Supabase SQL editor.',
+              ),
             ),
           ),
         );
@@ -364,13 +389,23 @@ class _ToppingColorSettings extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Tap a chip to change its background. The same fill shows on the logger and visit cards.',
-              style: TextStyle(color: AppColors.chocolate),
+            Text(
+              tr(
+                context,
+                (l) => l.toppingColorsHint,
+                'Tap a chip to change its background. The same fill shows on the logger and visit cards.',
+              ),
+              style: const TextStyle(color: AppColors.chocolate),
             ),
             const SizedBox(height: 12),
             if (toppings.isEmpty)
-              const Text('No toppings yet. Add one when you log a drink.')
+              Text(
+                tr(
+                  context,
+                  (l) => l.noToppingsYet,
+                  'No toppings yet. Add one when you log a drink.',
+                ),
+              )
             else
               Wrap(
                 spacing: 8,
@@ -414,9 +449,13 @@ class _TeaTypeColorSettings extends StatelessWidget {
     } catch (_) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'Couldn’t save that color. Paste supabase/tea_types_color_hex.sql in the Supabase SQL editor.',
+              tr(
+                context,
+                (l) => l.saveTeaTypeColorFailed,
+                'Couldn’t save that color. Paste supabase/tea_types_color_hex.sql in the Supabase SQL editor.',
+              ),
             ),
           ),
         );
@@ -433,13 +472,23 @@ class _TeaTypeColorSettings extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Matcha, Hojicha, Pu’er, White, Jasmine, Tieguanyin, and extras. Tap a chip to change its fill. Black, Green, and Oolong stay the pastel tile colors.',
-              style: TextStyle(color: AppColors.chocolate),
+            Text(
+              tr(
+                context,
+                (l) => l.teaTypeColorsHint,
+                'Matcha, Hojicha, Pu’er, White, Jasmine, Tieguanyin, and extras. Tap a chip to change its fill. Black, Green, and Oolong stay the pastel tile colors.',
+              ),
+              style: const TextStyle(color: AppColors.chocolate),
             ),
             const SizedBox(height: 12),
             if (types.isEmpty)
-              const Text('No extra types yet. Add one when you log a drink.')
+              Text(
+                tr(
+                  context,
+                  (l) => l.noExtraTypes,
+                  'No extra types yet. Add one when you log a drink.',
+                ),
+              )
             else
               Wrap(
                 spacing: 8,

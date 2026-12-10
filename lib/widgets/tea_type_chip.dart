@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/models.dart';
 import '../data/shop_brands.dart';
 import '../data/tea_types.dart';
+import '../l10n/chrome.dart';
 import '../theme/tokens.dart';
 import '../theme/topping_colors.dart';
 import 'milk_fruit_icons.dart';
@@ -124,7 +125,10 @@ class TeaTypeSecondaryScroller extends StatelessWidget {
             ],
             if (onAddNew != null) ...[
               if (types.isNotEmpty) const SizedBox(width: 8),
-              ToppingChip.addNew(onTap: onAddNew),
+              ToppingChip.addNew(
+                onTap: onAddNew,
+                label: tr(context, (l) => l.addNew, 'Add new +'),
+              ),
             ],
           ],
         ),
@@ -141,8 +145,12 @@ class TeaTypeVisitLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final line = drink.teaTypeLine;
-    if (line == null) return const SizedBox.shrink();
+    final line = teaTypeWithLine(
+      context,
+      typeName: drink.teaType?.name,
+      note: drink.teaTypeNote,
+    );
+    if (line.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(top: 4),
       child: Text(

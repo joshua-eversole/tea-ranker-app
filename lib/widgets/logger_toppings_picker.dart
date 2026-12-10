@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../data/models.dart';
 import '../data/toppings_layout.dart';
+import '../l10n/chrome.dart';
 import '../theme/tokens.dart';
+import 'new_catalog_dialogs.dart';
 import 'topping_chip.dart';
 
 double measureLoggerChipWidth({
@@ -151,6 +153,7 @@ class _LoggerToppingsPickerState extends State<LoggerToppingsPicker> {
     final addNew = ToppingChip.addNew(
       key: const ValueKey('topping-add-new'),
       onTap: widget.onAddNew,
+      label: tr(context, (l) => l.addNew, kAddNewChipLabel),
     );
     if (!showToggle) {
       return Row(children: [const Spacer(), addNew]);
@@ -167,7 +170,9 @@ class _LoggerToppingsPickerState extends State<LoggerToppingsPicker> {
                 key: ValueKey(
                   _expanded ? 'topping-show-less' : 'topping-show-more',
                 ),
-                label: _expanded ? kShowLessChipLabel : kShowMoreChipLabel,
+                label: _expanded
+                    ? tr(context, (l) => l.showLess, kShowLessChipLabel)
+                    : tr(context, (l) => l.showMore, kShowMoreChipLabel),
                 onTap: () => setState(() => _expanded = !_expanded),
               ),
             ),

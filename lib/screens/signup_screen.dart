@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../config.dart';
+import '../l10n/chrome.dart';
 import '../theme/tokens.dart';
 import '../widgets/phone_frame.dart';
 
@@ -32,7 +33,9 @@ class _SignupScreenState extends State<SignupScreen> {
   Future<void> _submit() async {
     final username = _username.text.trim();
     if (username.isEmpty) {
-      setState(() => _error = 'Pick a username.');
+      setState(
+        () => _error = tr(context, (l) => l.pickUsername, 'Pick a username.'),
+      );
       return;
     }
     setState(() {
@@ -51,13 +54,22 @@ class _SignupScreenState extends State<SignupScreen> {
         await Supabase.instance.client.auth.signOut();
       }
       setState(() {
-        _notice =
-            'Confirm your email before you sign in. Check your inbox for the link, then come back to log in.';
+        _notice = tr(
+          context,
+          (l) => l.confirmEmailNotice,
+          'Confirm your email before you sign in. Check your inbox for the link, then come back to log in.',
+        );
       });
     } on AuthException catch (e) {
       setState(() => _error = e.message);
     } catch (_) {
-      setState(() => _error = 'Couldn’t create the account. Try again.');
+      setState(
+        () => _error = tr(
+          context,
+          (l) => l.signupFailed,
+          'Couldn’t create the account. Try again.',
+        ),
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -72,29 +84,42 @@ class _SignupScreenState extends State<SignupScreen> {
           child: ListView(
             padding: const EdgeInsets.all(24),
             children: [
-              Text('Create account', style: Theme.of(context).textTheme.titleLarge),
+              Text(
+                tr(context, (l) => l.createAccount, 'Create account'),
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
               const SizedBox(height: 8),
-              const Text(
-                'Email confirmation is on — you’ll need to confirm before login.',
-                style: TextStyle(color: AppColors.chocolate),
+              Text(
+                tr(
+                  context,
+                  (l) => l.signupHint,
+                  'Email confirmation is on — you’ll need to confirm before login.',
+                ),
+                style: const TextStyle(color: AppColors.chocolate),
               ),
               const SizedBox(height: 28),
               TextField(
                 controller: _username,
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(labelText: 'Username'),
+                decoration: InputDecoration(
+                  labelText: tr(context, (l) => l.username, 'Username'),
+                ),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: _email,
                 keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(labelText: 'Email'),
+                decoration: InputDecoration(
+                  labelText: tr(context, (l) => l.email, 'Email'),
+                ),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: _password,
                 obscureText: true,
-                decoration: const InputDecoration(labelText: 'Password'),
+                decoration: InputDecoration(
+                  labelText: tr(context, (l) => l.password, 'Password'),
+                ),
               ),
               if (_error != null) ...[
                 const SizedBox(height: 12),
@@ -107,12 +132,22 @@ class _SignupScreenState extends State<SignupScreen> {
               const SizedBox(height: 24),
               FilledButton(
                 onPressed: _busy ? null : _submit,
-                child: Text(_busy ? 'Creating…' : 'Sign up'),
+                child: Text(
+                  _busy
+                      ? tr(context, (l) => l.creating, 'Creating…')
+                      : tr(context, (l) => l.signUp, 'Sign up'),
+                ),
               ),
               const SizedBox(height: 12),
               TextButton(
                 onPressed: () => context.go('/login'),
-                child: const Text('Already have an account? Sign in'),
+                child: Text(
+                  tr(
+                    context,
+                    (l) => l.haveAccount,
+                    'Already have an account? Sign in',
+                  ),
+                ),
               ),
             ],
           ),
