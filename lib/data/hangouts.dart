@@ -84,18 +84,31 @@ class HangoutInvite {
     required this.shopName,
     required this.localDay,
     this.hangoutId,
+    this.shop,
   });
 
   final DrinkCompanionRow companion;
   final String senderId;
   final String senderUsername;
+
+  /// Mix display form (`English / 中文`) for logger prefill matching.
   final String shopName;
   final DateTime localDay;
   final String? hangoutId;
 
+  /// Present when the invite loaded the sender's shop row.
+  final ShopRow? shop;
+
+  /// One-line shop name for the current language. Prefill still uses [shopName].
+  String shopLine(AppLanguage language) {
+    final row = shop;
+    if (row != null) return shopLineName(row, language);
+    return shopName;
+  }
+
   HangoutLogPrefill get prefill => HangoutLogPrefill(
     localDay: localDay,
-    shopName: shopName,
+    shopName: shop?.displayName ?? shopName,
     friendUserId: senderId,
     fromDrinkId: companion.drinkEntryId,
     hangoutId: hangoutId,

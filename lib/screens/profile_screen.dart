@@ -16,7 +16,7 @@ import '../widgets/topping_chip.dart';
 import '../widgets/topping_color_picker.dart';
 
 /// Hardcoded display; bump `v. 0.{PR}` on every new Origin PR.
-const kAppDisplayVersion = 'v. 0.36';
+const kAppDisplayVersion = 'v. 0.37';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key, required this.repo});
@@ -241,7 +241,11 @@ class _FavoriteDrinkFieldState extends State<_FavoriteDrinkField> {
           maxLines: 1,
           textInputAction: TextInputAction.done,
           decoration: InputDecoration(
-            hintText: tr(context, (l) => l.favoriteDrinkHint, kFavoriteDrinkHint),
+            hintText: tr(
+              context,
+              (l) => l.favoriteDrinkHint,
+              kFavoriteDrinkHint,
+            ),
             counterText: '',
           ),
           onSubmitted: (_) => _persist(),

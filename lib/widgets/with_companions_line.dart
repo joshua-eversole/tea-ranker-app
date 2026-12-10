@@ -128,12 +128,12 @@ class _CompanionsSheetState extends State<_CompanionsSheet> {
             ),
             const SizedBox(height: 8),
             if (widget.friends.isEmpty)
-              const Padding(
-                padding: EdgeInsets.all(16),
+              Padding(
+                padding: const EdgeInsets.all(16),
                 child: Text(
-                  kNoFriendsCopy,
+                  tr(context, (l) => l.noFriends, kNoFriendsCopy),
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.chocolate),
+                  style: const TextStyle(color: AppColors.chocolate),
                 ),
               )
             else
@@ -164,7 +164,9 @@ class _CompanionsSheetState extends State<_CompanionsSheet> {
               ),
             FilledButton(
               onPressed: () => Navigator.pop(context, _selected),
-              child: Text(tr(context, (l) => l.save, kHangoutSheetDoneLabel)),
+              child: Text(
+                tr(context, (l) => l.hangoutSheetDone, kHangoutSheetDoneLabel),
+              ),
             ),
           ],
         ),

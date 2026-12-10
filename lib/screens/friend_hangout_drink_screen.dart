@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../data/hangouts.dart';
 import '../data/models.dart';
+import '../data/social.dart';
 import '../data/tea_repository.dart';
 import '../l10n/chrome.dart';
 import '../theme/tokens.dart';
@@ -65,24 +66,35 @@ class _FriendHangoutDrinkScreenState extends State<FriendHangoutDrinkScreen> {
   @override
   Widget build(BuildContext context) {
     if (_error != null) {
-      return HomeLoadError(onRetry: _load, message: kHangoutDrinkErrorCopy);
+      return HomeLoadError(
+        onRetry: _load,
+        message: tr(
+          context,
+          (l) => l.loadHangoutDrinkError,
+          kHangoutDrinkErrorCopy,
+        ),
+      );
     }
     if (_loading || _drink == null) {
       return SafeArea(
         child: TeaSkeleton(
           child: ListView(
             padding: const EdgeInsets.all(24),
-            children: const [
+            children: [
               Text(
-                kHangoutDrinkLoadingCopy,
-                style: TextStyle(
+                tr(
+                  context,
+                  (l) => l.loadingTheirDrink,
+                  kHangoutDrinkLoadingCopy,
+                ),
+                style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                   color: AppColors.chocolate,
                 ),
               ),
-              SizedBox(height: 20),
-              TeaBone(height: 120),
+              const SizedBox(height: 20),
+              const TeaBone(height: 120),
             ],
           ),
         ),
@@ -95,7 +107,7 @@ class _FriendHangoutDrinkScreenState extends State<FriendHangoutDrinkScreen> {
           Row(
             children: [
               IconButton(
-                tooltip: 'Back',
+                tooltip: tr(context, (l) => l.back, kBackTooltip),
                 onPressed: () {
                   if (context.canPop()) {
                     context.pop();
@@ -109,10 +121,7 @@ class _FriendHangoutDrinkScreenState extends State<FriendHangoutDrinkScreen> {
                 child: Text(
                   _drink!.shop == null
                       ? _drink!.teaName
-                      : shopLineName(
-                          _drink!.shop!,
-                          appLanguageOf(context),
-                        ),
+                      : shopLineName(_drink!.shop!, appLanguageOf(context)),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.titleLarge,

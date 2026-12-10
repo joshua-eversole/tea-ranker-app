@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/social.dart';
+import '../l10n/chrome.dart';
 import '../theme/friend_wash.dart';
 import '../theme/tokens.dart';
 
@@ -23,7 +24,7 @@ class FriendCard extends StatelessWidget {
     final initials = usernameInitials(friend.username);
     final favorite = trimFavoriteDrink(friend.favoriteDrink);
     final displayName = friend.username.trim().isEmpty
-        ? 'Friend'
+        ? tr(context, (l) => l.friendFallback, kFriendFallback)
         : friend.username.trim();
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AppRadii.card),
@@ -74,7 +75,7 @@ class FriendCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      friendDrinksLoggedCopy(drinkCount),
+                      drinksLoggedChrome(context, drinkCount),
                       style: const TextStyle(
                         color: AppColors.chocolate,
                         fontSize: 14,
@@ -83,7 +84,7 @@ class FriendCard extends StatelessWidget {
                     if (favorite != null) ...[
                       const SizedBox(height: 2),
                       Text(
-                        '$kFavoriteDrinkLabel  $favorite',
+                        favoriteDrinkLineChrome(context, favorite),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(

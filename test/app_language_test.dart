@@ -11,10 +11,7 @@ import 'package:tea_ranker/data/social.dart';
 import 'package:tea_ranker/widgets/shop_name_text.dart';
 import 'package:tea_ranker/widgets/tea_nav_bar.dart';
 
-ShopRow shop({
-  String? name = '50 Lan',
-  String? nameZh = '五十嵐',
-}) {
+ShopRow shop({String? name = '50 Lan', String? nameZh = '五十嵐'}) {
   return ShopRow(
     id: 's1',
     name: name,
@@ -24,10 +21,7 @@ ShopRow shop({
   );
 }
 
-Widget wrapChrome(
-  Widget child, {
-  AppLanguage language = AppLanguage.mix,
-}) {
+Widget wrapChrome(Widget child, {AppLanguage language = AppLanguage.mix}) {
   return AppLanguageScope(
     language: language,
     child: MaterialApp(
@@ -126,23 +120,24 @@ void main() {
     expect(find.text('50 Lan / 五十嵐'), findsNothing);
   });
 
-  testWidgets('Map brewing copy is English in mix and Traditional Chinese in zh', (
-    tester,
-  ) async {
-    await tester.pumpWidget(wrapChrome(const MapScreen()));
-    expect(find.text('Map is brewing.'), findsOneWidget);
-    expect(
-      find.textContaining('Shop pins on a real map are next'),
-      findsOneWidget,
-    );
+  testWidgets(
+    'Map brewing copy is English in mix and Traditional Chinese in zh',
+    (tester) async {
+      await tester.pumpWidget(wrapChrome(const MapScreen()));
+      expect(find.text('Map is brewing.'), findsOneWidget);
+      expect(
+        find.textContaining('Shop pins on a real map are next'),
+        findsOneWidget,
+      );
 
-    await tester.pumpWidget(
-      wrapChrome(const MapScreen(), language: AppLanguage.zh),
-    );
-    expect(find.text('地圖醞釀中。'), findsOneWidget);
-    expect(find.text('Map is brewing.'), findsNothing);
-    expect(find.textContaining('店家地圖標記即將推出'), findsOneWidget);
-  });
+      await tester.pumpWidget(
+        wrapChrome(const MapScreen(), language: AppLanguage.zh),
+      );
+      expect(find.text('地圖醞釀中。'), findsOneWidget);
+      expect(find.text('Map is brewing.'), findsNothing);
+      expect(find.textContaining('店家地圖標記即將推出'), findsOneWidget);
+    },
+  );
 
   testWidgets('nav chrome is Traditional Chinese when language is zh', (
     tester,
@@ -203,7 +198,10 @@ void main() {
       ),
     );
     expect(find.text('mei'), findsOneWidget);
-    expect(find.text('3 drinks logged'), findsOneWidget);
+    expect(find.text('3 杯紀錄'), findsOneWidget);
+    expect(find.text('3 drinks logged'), findsNothing);
+    expect(find.text('Favorite drink  珍珠奶茶'), findsNothing);
+    expect(find.text('最愛飲料  珍珠奶茶'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

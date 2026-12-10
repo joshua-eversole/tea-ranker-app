@@ -488,6 +488,115 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get languageSqlHint =>
       '請在 SQL 編輯器貼上 supabase/profiles_app_language.sql。';
+
+  @override
+  String get socialTitle => '社交';
+
+  @override
+  String get loadingFriends => '正在載入好友…';
+
+  @override
+  String get loadSocialError => '無法載入社交。';
+
+  @override
+  String get searchUsernames => '搜尋使用者名稱';
+
+  @override
+  String get searchIdle => '輸入使用者名稱來找 Tea Ranker 上的人。';
+
+  @override
+  String get searchEmpty => '沒有符合的使用者名稱。';
+
+  @override
+  String get sendFriendRequest => '送出好友邀請';
+
+  @override
+  String get sendingRequest => '送出中…';
+
+  @override
+  String get requestSent => '已邀請';
+
+  @override
+  String get alreadyFriends => '好友';
+
+  @override
+  String get invitedYou => '邀請了你';
+
+  @override
+  String get invitations => '邀請';
+
+  @override
+  String get noInvitations => '目前沒有邀請。';
+
+  @override
+  String get accept => '接受';
+
+  @override
+  String get decline => '拒絕';
+
+  @override
+  String get friendsTitle => '好友';
+
+  @override
+  String get noFriends => '還沒有好友。搜尋使用者名稱來送出邀請。';
+
+  @override
+  String get lastDrinks => '最近飲料';
+
+  @override
+  String get loadingTheirLog => '正在載入他們的紀錄…';
+
+  @override
+  String get loadFriendError => '無法載入這位好友的紀錄。';
+
+  @override
+  String get hangoutInvitations => '揪團邀請';
+
+  @override
+  String get hangoutSheetDone => '完成';
+
+  @override
+  String get loadingTheirDrink => '正在載入他們的飲料…';
+
+  @override
+  String get loadHangoutDrinkError => '無法載入這杯飲料。';
+
+  @override
+  String get someone => '某人';
+
+  @override
+  String get friendFallback => '好友';
+
+  @override
+  String get back => '返回';
+
+  @override
+  String drinksLogged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 杯紀錄',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String favoriteDrinkLine(String drink) {
+    return '最愛飲料  $drink';
+  }
+
+  @override
+  String get sendRequestFailed =>
+      '無法送出邀請。請在 SQL 編輯器貼上 supabase/friendships_status_and_rls.sql。';
+
+  @override
+  String get acceptInviteFailed => '無法接受該邀請。';
+
+  @override
+  String get declineInviteFailed => '無法拒絕該邀請。';
+
+  @override
+  String get openHangoutFailed => '無法開啟該揪團。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -973,4 +1082,113 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get languageSqlHint =>
       '請在 SQL 編輯器貼上 supabase/profiles_app_language.sql。';
+
+  @override
+  String get socialTitle => '社交';
+
+  @override
+  String get loadingFriends => '正在載入好友…';
+
+  @override
+  String get loadSocialError => '無法載入社交。';
+
+  @override
+  String get searchUsernames => '搜尋使用者名稱';
+
+  @override
+  String get searchIdle => '輸入使用者名稱來找 Tea Ranker 上的人。';
+
+  @override
+  String get searchEmpty => '沒有符合的使用者名稱。';
+
+  @override
+  String get sendFriendRequest => '送出好友邀請';
+
+  @override
+  String get sendingRequest => '送出中…';
+
+  @override
+  String get requestSent => '已邀請';
+
+  @override
+  String get alreadyFriends => '好友';
+
+  @override
+  String get invitedYou => '邀請了你';
+
+  @override
+  String get invitations => '邀請';
+
+  @override
+  String get noInvitations => '目前沒有邀請。';
+
+  @override
+  String get accept => '接受';
+
+  @override
+  String get decline => '拒絕';
+
+  @override
+  String get friendsTitle => '好友';
+
+  @override
+  String get noFriends => '還沒有好友。搜尋使用者名稱來送出邀請。';
+
+  @override
+  String get lastDrinks => '最近飲料';
+
+  @override
+  String get loadingTheirLog => '正在載入他們的紀錄…';
+
+  @override
+  String get loadFriendError => '無法載入這位好友的紀錄。';
+
+  @override
+  String get hangoutInvitations => '揪團邀請';
+
+  @override
+  String get hangoutSheetDone => '完成';
+
+  @override
+  String get loadingTheirDrink => '正在載入他們的飲料…';
+
+  @override
+  String get loadHangoutDrinkError => '無法載入這杯飲料。';
+
+  @override
+  String get someone => '某人';
+
+  @override
+  String get friendFallback => '好友';
+
+  @override
+  String get back => '返回';
+
+  @override
+  String drinksLogged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 杯紀錄',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String favoriteDrinkLine(String drink) {
+    return '最愛飲料  $drink';
+  }
+
+  @override
+  String get sendRequestFailed =>
+      '無法送出邀請。請在 SQL 編輯器貼上 supabase/friendships_status_and_rls.sql。';
+
+  @override
+  String get acceptInviteFailed => '無法接受該邀請。';
+
+  @override
+  String get declineInviteFailed => '無法拒絕該邀請。';
+
+  @override
+  String get openHangoutFailed => '無法開啟該揪團。';
 }

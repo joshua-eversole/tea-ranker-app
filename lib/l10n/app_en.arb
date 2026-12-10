@@ -174,5 +174,48 @@
   "saveToppingColorFailed": "Couldn’t save that color. Paste supabase/toppings_color_hex.sql and supabase/toppings_color_intensity.sql in the Supabase SQL editor.",
   "saveTeaTypeColorFailed": "Couldn’t save that color. Paste supabase/tea_types_color_hex.sql in the Supabase SQL editor.",
   "saveLanguageFailed": "Couldn’t save language. Paste supabase/profiles_app_language.sql in the Supabase SQL editor.",
-  "languageSqlHint": "Paste supabase/profiles_app_language.sql in the Supabase SQL editor."
+  "languageSqlHint": "Paste supabase/profiles_app_language.sql in the Supabase SQL editor.",
+  "socialTitle": "Social",
+  "loadingFriends": "Loading friends…",
+  "loadSocialError": "Couldn’t load Social.",
+  "searchUsernames": "Search usernames",
+  "searchIdle": "Type a username to find people on Tea Ranker.",
+  "searchEmpty": "No usernames match.",
+  "sendFriendRequest": "Send friend request",
+  "sendingRequest": "Sending…",
+  "requestSent": "Requested",
+  "alreadyFriends": "Friends",
+  "invitedYou": "Invited you",
+  "invitations": "Invitations",
+  "noInvitations": "No invitations right now.",
+  "accept": "Accept",
+  "decline": "Decline",
+  "friendsTitle": "Friends",
+  "noFriends": "No friends yet. Search a username to send a request.",
+  "lastDrinks": "Last drinks",
+  "loadingTheirLog": "Loading their log…",
+  "loadFriendError": "Couldn’t load this friend’s log.",
+  "hangoutInvitations": "Hangout invitations",
+  "hangoutSheetDone": "Done",
+  "loadingTheirDrink": "Loading their drink…",
+  "loadHangoutDrinkError": "Couldn’t load this drink.",
+  "someone": "Someone",
+  "friendFallback": "Friend",
+  "back": "Back",
+  "drinksLogged": "{count, plural, one{1 drink logged} other{{count} drinks logged}}",
+  "@drinksLogged": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "favoriteDrinkLine": "Favorite drink  {drink}",
+  "@favoriteDrinkLine": {
+    "placeholders": {
+      "drink": {"type": "String"}
+    }
+  },
+  "sendRequestFailed": "Couldn’t send that request. Paste supabase/friendships_status_and_rls.sql in the Supabase SQL editor.",
+  "acceptInviteFailed": "Couldn’t accept that invitation.",
+  "declineInviteFailed": "Couldn’t decline that invitation.",
+  "openHangoutFailed": "Couldn’t open that hangout."
 }

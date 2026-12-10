@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../data/hangouts.dart';
 import '../data/social.dart';
 import '../data/tea_repository.dart';
+import '../l10n/chrome.dart';
 import '../theme/tokens.dart';
 import '../widgets/friend_card.dart';
 import '../widgets/tea_skeleton.dart';
@@ -84,8 +85,10 @@ class _SocialScreenState extends State<SocialScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Couldn’t send that request. $kSocialSqlHint'),
+        SnackBar(
+          content: Text(
+            tr(context, (l) => l.sendRequestFailed, kSendRequestFailedCopy),
+          ),
         ),
       );
     } finally {
@@ -107,8 +110,16 @@ class _SocialScreenState extends State<SocialScreen> {
         SnackBar(
           content: Text(
             status == FriendshipStatus.accepted
-                ? 'Couldn’t accept that invitation.'
-                : 'Couldn’t decline that invitation.',
+                ? tr(
+                    context,
+                    (l) => l.acceptInviteFailed,
+                    kAcceptInviteFailedCopy,
+                  )
+                : tr(
+                    context,
+                    (l) => l.declineInviteFailed,
+                    kDeclineInviteFailedCopy,
+                  ),
           ),
         ),
       );
@@ -175,8 +186,16 @@ class _SocialScreenState extends State<SocialScreen> {
         SnackBar(
           content: Text(
             accept
-                ? 'Couldn’t open that hangout.'
-                : 'Couldn’t decline that invitation.',
+                ? tr(
+                    context,
+                    (l) => l.openHangoutFailed,
+                    kOpenHangoutFailedCopy,
+                  )
+                : tr(
+                    context,
+                    (l) => l.declineInviteFailed,
+                    kDeclineInviteFailedCopy,
+                  ),
           ),
         ),
       );
@@ -192,7 +211,10 @@ class _SocialScreenState extends State<SocialScreen> {
       case SocialPhase.loading:
         return const _SocialSkeleton();
       case SocialPhase.error:
-        return HomeLoadError(onRetry: _reload, message: kSocialErrorCopy);
+        return HomeLoadError(
+          onRetry: _reload,
+          message: tr(context, (l) => l.loadSocialError, kSocialErrorCopy),
+        );
       case SocialPhase.ready:
         break;
     }
@@ -214,15 +236,22 @@ class _SocialScreenState extends State<SocialScreen> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
         children: [
-          Text(kSocialTitle, style: Theme.of(context).textTheme.titleLarge),
+          Text(
+            tr(context, (l) => l.socialTitle, kSocialTitle),
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
           const SizedBox(height: 16),
           TextField(
             controller: _search,
             textInputAction: TextInputAction.search,
             autocorrect: false,
-            decoration: const InputDecoration(
-              hintText: kSocialSearchHint,
-              prefixIcon: Icon(Icons.search_rounded),
+            decoration: InputDecoration(
+              hintText: tr(
+                context,
+                (l) => l.searchUsernames,
+                kSocialSearchHint,
+              ),
+              prefixIcon: const Icon(Icons.search_rounded),
             ),
             onChanged: (_) => setState(() {}),
           ),
@@ -237,19 +266,21 @@ class _SocialScreenState extends State<SocialScreen> {
           ),
           const SizedBox(height: 28),
           Text(
-            kInvitationsTitle,
+            tr(context, (l) => l.invitations, kInvitationsTitle),
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 8),
           if (invites.isEmpty && _hangouts.isEmpty)
-            const Text(
-              kNoInvitationsCopy,
-              style: TextStyle(color: AppColors.chocolate),
+            Text(
+              tr(context, (l) => l.noInvitations, kNoInvitationsCopy),
+              style: const TextStyle(color: AppColors.chocolate),
             )
           else ...[
             for (final invite in invites)
               _InviteTile(
-                username: _byId[invite.userId]?.username ?? 'Someone',
+                username:
+                    _byId[invite.userId]?.username ??
+                    tr(context, (l) => l.someone, kSomeoneLabel),
                 busy: _busyId == invite.userId,
                 onAccept: () =>
                     _respond(invite.userId, FriendshipStatus.accepted),
@@ -259,12 +290,16 @@ class _SocialScreenState extends State<SocialScreen> {
             if (_hangouts.isNotEmpty) ...[
               const SizedBox(height: 16),
               Text(
-                kHangoutInvitationsTitle,
+                tr(
+                  context,
+                  (l) => l.hangoutInvitations,
+                  kHangoutInvitationsTitle,
+                ),
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 8),
               for (final hangout in _hangouts)
-                _HangoutInviteTile(
+                HangoutInviteTile(
                   invite: hangout,
                   busy: _busyId == 'h-${hangout.companion.drinkEntryId}',
                   onAccept: () => _respondHangout(hangout, true),
@@ -273,12 +308,15 @@ class _SocialScreenState extends State<SocialScreen> {
             ],
           ],
           const SizedBox(height: 28),
-          Text(kFriendsTitle, style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            tr(context, (l) => l.friendsTitle, kFriendsTitle),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: 8),
           if (friends.isEmpty)
-            const Text(
-              kNoFriendsCopy,
-              style: TextStyle(color: AppColors.chocolate),
+            Text(
+              tr(context, (l) => l.noFriends, kNoFriendsCopy),
+              style: const TextStyle(color: AppColors.chocolate),
             )
           else
             for (final friend in friends) ...[
@@ -315,15 +353,15 @@ class _SearchResults extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (needle.trim().isEmpty) {
-      return const Text(
-        kSocialSearchIdle,
-        style: TextStyle(color: AppColors.chocolate),
+      return Text(
+        tr(context, (l) => l.searchIdle, kSocialSearchIdle),
+        style: const TextStyle(color: AppColors.chocolate),
       );
     }
     if (matches.isEmpty) {
-      return const Text(
-        kSocialSearchEmpty,
-        style: TextStyle(color: AppColors.chocolate),
+      return Text(
+        tr(context, (l) => l.searchEmpty, kSocialSearchEmpty),
+        style: const TextStyle(color: AppColors.chocolate),
       );
     }
     return Column(
@@ -368,29 +406,38 @@ class _SearchTile extends StatelessWidget {
         style: const TextStyle(fontWeight: FontWeight.w600),
       ),
       trailing: switch (relation) {
-        FriendRelation.accepted => const Text(
-          kAlreadyFriendsLabel,
-          style: TextStyle(color: AppColors.chocolate),
+        FriendRelation.accepted => Text(
+          tr(context, (l) => l.alreadyFriends, kAlreadyFriendsLabel),
+          style: const TextStyle(color: AppColors.chocolate),
         ),
-        FriendRelation.outgoingPending => const Text(
-          kFriendRequestSentLabel,
-          style: TextStyle(color: AppColors.chocolate),
+        FriendRelation.outgoingPending => Text(
+          tr(context, (l) => l.requestSent, kFriendRequestSentLabel),
+          style: const TextStyle(color: AppColors.chocolate),
         ),
-        FriendRelation.incomingPending => const Text(
-          kInvitedYouLabel,
-          style: TextStyle(color: AppColors.chocolate),
+        FriendRelation.incomingPending => Text(
+          tr(context, (l) => l.invitedYou, kInvitedYouLabel),
+          style: const TextStyle(color: AppColors.chocolate),
         ),
         _ => TextButton(
           onPressed: canSend ? onSend : null,
-          child: Text(busy ? kSendingRequestLabel : kSendFriendRequestLabel),
+          child: Text(
+            busy
+                ? tr(context, (l) => l.sendingRequest, kSendingRequestLabel)
+                : tr(
+                    context,
+                    (l) => l.sendFriendRequest,
+                    kSendFriendRequestLabel,
+                  ),
+          ),
         ),
       },
     );
   }
 }
 
-class _HangoutInviteTile extends StatelessWidget {
-  const _HangoutInviteTile({
+class HangoutInviteTile extends StatelessWidget {
+  const HangoutInviteTile({
+    super.key,
     required this.invite,
     required this.busy,
     required this.onAccept,
@@ -407,6 +454,7 @@ class _HangoutInviteTile extends StatelessWidget {
     final date = MaterialLocalizations.of(
       context,
     ).formatMediumDate(invite.localDay);
+    final shopLabel = invite.shopLine(appLanguageOf(context));
     return Card(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
@@ -414,12 +462,14 @@ class _HangoutInviteTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              invite.senderUsername.isEmpty ? 'Someone' : invite.senderUsername,
+              invite.senderUsername.isEmpty
+                  ? tr(context, (l) => l.someone, kSomeoneLabel)
+                  : invite.senderUsername,
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
-            if (invite.shopName.isNotEmpty)
+            if (shopLabel.isNotEmpty)
               Text(
-                invite.shopName,
+                shopLabel,
                 style: const TextStyle(color: AppColors.chocolate),
               ),
             Text(date, style: const TextStyle(color: AppColors.chocolate)),
@@ -428,11 +478,13 @@ class _HangoutInviteTile extends StatelessWidget {
               children: [
                 TextButton(
                   onPressed: busy ? null : onDecline,
-                  child: const Text(kDeclineInviteLabel),
+                  child: Text(
+                    tr(context, (l) => l.decline, kDeclineInviteLabel),
+                  ),
                 ),
                 FilledButton(
                   onPressed: busy ? null : onAccept,
-                  child: const Text(kAcceptInviteLabel),
+                  child: Text(tr(context, (l) => l.accept, kAcceptInviteLabel)),
                 ),
               ],
             ),
@@ -471,11 +523,11 @@ class _InviteTile extends StatelessWidget {
             ),
             TextButton(
               onPressed: busy ? null : onDecline,
-              child: const Text(kDeclineInviteLabel),
+              child: Text(tr(context, (l) => l.decline, kDeclineInviteLabel)),
             ),
             FilledButton(
               onPressed: busy ? null : onAccept,
-              child: const Text(kAcceptInviteLabel),
+              child: Text(tr(context, (l) => l.accept, kAcceptInviteLabel)),
             ),
           ],
         ),
@@ -494,11 +546,14 @@ class _SocialSkeleton extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
-            Text(kSocialTitle, style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              tr(context, (l) => l.socialTitle, kSocialTitle),
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 12),
-            const Text(
-              kSocialLoadingCopy,
-              style: TextStyle(
+            Text(
+              tr(context, (l) => l.loadingFriends, kSocialLoadingCopy),
+              style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
                 color: AppColors.chocolate,

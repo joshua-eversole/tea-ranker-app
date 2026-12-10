@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../data/models.dart';
+import '../data/social.dart';
 import '../data/tea_types.dart';
 import 'app_localizations.dart';
 
@@ -94,4 +95,20 @@ String teaTypeWithLine(BuildContext context, {String? typeName, String? note}) {
             tr(context, (l) => l.teaTypeWith(labeled), 'with $labeled'),
       ) ??
       '';
+}
+
+String drinksLoggedChrome(BuildContext context, int count) {
+  return tr(
+    context,
+    (l) => l.drinksLogged(count),
+    friendDrinksLoggedCopy(count),
+  );
+}
+
+String favoriteDrinkLineChrome(BuildContext context, String drink) {
+  return tr(
+    context,
+    (l) => l.favoriteDrinkLine(drink),
+    '$kFavoriteDrinkLabel  $drink',
+  );
 }
