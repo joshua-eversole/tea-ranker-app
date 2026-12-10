@@ -4,8 +4,8 @@ import 'package:tea_ranker/screens/profile_screen.dart';
 import 'package:tea_ranker/theme/tokens.dart';
 
 void main() {
-  test('display version is v. 0.36', () {
-    expect(kAppDisplayVersion, 'v. 0.36');
+  test('display version is v. 0.37', () {
+    expect(kAppDisplayVersion, 'v. 0.37');
   });
 
   testWidgets('Profile header shows a quiet version at the top right', (

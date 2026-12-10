@@ -1297,6 +1297,7 @@ class TeaRepository extends ChangeNotifier {
             shopName: shop?.displayName ?? '',
             localDay: DateTime(loggedAt.year, loggedAt.month, loggedAt.day),
             hangoutId: map['hangout_id'] as String?,
+            shop: shop,
           ),
         );
       } catch (_) {

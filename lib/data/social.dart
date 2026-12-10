@@ -22,6 +22,14 @@ const kFriendLastDrinksTitle = 'Last drinks';
 const kFriendNoDrinksCopy = 'No drinks yet';
 const kFriendLoadingCopy = 'Loading their log…';
 const kFriendErrorCopy = 'Couldn’t load this friend’s log.';
+const kSomeoneLabel = 'Someone';
+const kFriendFallback = 'Friend';
+const kBackTooltip = 'Back';
+const kSendRequestFailedCopy =
+    'Couldn’t send that request. Paste supabase/friendships_status_and_rls.sql in the Supabase SQL editor.';
+const kAcceptInviteFailedCopy = 'Couldn’t accept that invitation.';
+const kDeclineInviteFailedCopy = 'Couldn’t decline that invitation.';
+const kOpenHangoutFailedCopy = 'Couldn’t open that hangout.';
 const kSocialSqlHint =
     'Paste supabase/friendships_status_and_rls.sql in the Supabase SQL editor.';
 const kFavoriteDrinkLabel = 'Favorite drink';

@@ -995,6 +995,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paste supabase/profiles_app_language.sql in the Supabase SQL editor.'**
   String get languageSqlHint;
+
+  /// No description provided for @socialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Social'**
+  String get socialTitle;
+
+  /// No description provided for @loadingFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading friends…'**
+  String get loadingFriends;
+
+  /// No description provided for @loadSocialError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load Social.'**
+  String get loadSocialError;
+
+  /// No description provided for @searchUsernames.
+  ///
+  /// In en, this message translates to:
+  /// **'Search usernames'**
+  String get searchUsernames;
+
+  /// No description provided for @searchIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a username to find people on Tea Ranker.'**
+  String get searchIdle;
+
+  /// No description provided for @searchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No usernames match.'**
+  String get searchEmpty;
+
+  /// No description provided for @sendFriendRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send friend request'**
+  String get sendFriendRequest;
+
+  /// No description provided for @sendingRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get sendingRequest;
+
+  /// No description provided for @requestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested'**
+  String get requestSent;
+
+  /// No description provided for @alreadyFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get alreadyFriends;
+
+  /// No description provided for @invitedYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited you'**
+  String get invitedYou;
+
+  /// No description provided for @invitations.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitations'**
+  String get invitations;
+
+  /// No description provided for @noInvitations.
+  ///
+  /// In en, this message translates to:
+  /// **'No invitations right now.'**
+  String get noInvitations;
+
+  /// No description provided for @accept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get accept;
+
+  /// No description provided for @decline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get decline;
+
+  /// No description provided for @friendsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get friendsTitle;
+
+  /// No description provided for @noFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'No friends yet. Search a username to send a request.'**
+  String get noFriends;
+
+  /// No description provided for @lastDrinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Last drinks'**
+  String get lastDrinks;
+
+  /// No description provided for @loadingTheirLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading their log…'**
+  String get loadingTheirLog;
+
+  /// No description provided for @loadFriendError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load this friend’s log.'**
+  String get loadFriendError;
+
+  /// No description provided for @hangoutInvitations.
+  ///
+  /// In en, this message translates to:
+  /// **'Hangout invitations'**
+  String get hangoutInvitations;
+
+  /// No description provided for @hangoutSheetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get hangoutSheetDone;
+
+  /// No description provided for @loadingTheirDrink.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading their drink…'**
+  String get loadingTheirDrink;
+
+  /// No description provided for @loadHangoutDrinkError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load this drink.'**
+  String get loadHangoutDrinkError;
+
+  /// No description provided for @someone.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone'**
+  String get someone;
+
+  /// No description provided for @friendFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend'**
+  String get friendFallback;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @drinksLogged.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 drink logged} other{{count} drinks logged}}'**
+  String drinksLogged(int count);
+
+  /// No description provided for @favoriteDrinkLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite drink  {drink}'**
+  String favoriteDrinkLine(String drink);
+
+  /// No description provided for @sendRequestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t send that request. Paste supabase/friendships_status_and_rls.sql in the Supabase SQL editor.'**
+  String get sendRequestFailed;
+
+  /// No description provided for @acceptInviteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t accept that invitation.'**
+  String get acceptInviteFailed;
+
+  /// No description provided for @declineInviteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t decline that invitation.'**
+  String get declineInviteFailed;
+
+  /// No description provided for @openHangoutFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t open that hangout.'**
+  String get openHangoutFailed;
 }
 
 class _AppLocalizationsDelegate

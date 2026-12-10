@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../data/models.dart';
 import '../data/social.dart';
 import '../data/tea_repository.dart';
+import '../l10n/chrome.dart';
 import '../theme/tokens.dart';
 import '../widgets/drink_visit_facts.dart';
 import '../widgets/grade_circle.dart';
@@ -34,7 +35,7 @@ class _FriendTasteScreenState extends State<FriendTasteScreen> {
   bool _loading = true;
   Object? _error;
   TasteProfile? _data;
-  String _username = 'Friend';
+  String _username = '';
 
   @override
   void initState() {
@@ -56,9 +57,7 @@ class _FriendTasteScreenState extends State<FriendTasteScreen> {
       final data = await widget.repo.fetchFriendTaste(widget.userId);
       if (!mounted) return;
       setState(() {
-        _username = person?.username.trim().isNotEmpty == true
-            ? person!.username
-            : 'Friend';
+        _username = person?.username.trim() ?? '';
         _data = data;
         _loading = false;
       });
@@ -74,10 +73,17 @@ class _FriendTasteScreenState extends State<FriendTasteScreen> {
   @override
   Widget build(BuildContext context) {
     if (_error != null) {
-      return HomeLoadError(onRetry: _load, message: kFriendErrorCopy);
+      return HomeLoadError(
+        onRetry: _load,
+        message: tr(context, (l) => l.loadFriendError, kFriendErrorCopy),
+      );
     }
     if (_loading || _data == null) {
-      return _FriendSkeleton(username: _username);
+      return _FriendSkeleton(
+        username: _username.isEmpty
+            ? tr(context, (l) => l.friendFallback, kFriendFallback)
+            : _username,
+      );
     }
     final data = _data!;
     final recent = lastDrinks(data.entries);
@@ -88,13 +94,15 @@ class _FriendTasteScreenState extends State<FriendTasteScreen> {
           Row(
             children: [
               IconButton(
-                tooltip: 'Back',
+                tooltip: tr(context, (l) => l.back, kBackTooltip),
                 onPressed: () => context.go('/social'),
                 icon: const Icon(Icons.arrow_back_rounded),
               ),
               Expanded(
                 child: Text(
-                  _username,
+                  _username.isEmpty
+                      ? tr(context, (l) => l.friendFallback, kFriendFallback)
+                      : _username,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.titleLarge,
@@ -109,7 +117,7 @@ class _FriendTasteScreenState extends State<FriendTasteScreen> {
               children: [
                 const SizedBox(height: 12),
                 Text(
-                  kFriendTasteTitle,
+                  tr(context, (l) => l.tasteProfile, kFriendTasteTitle),
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),
@@ -120,14 +128,14 @@ class _FriendTasteScreenState extends State<FriendTasteScreen> {
                 ),
                 const SizedBox(height: 28),
                 Text(
-                  kFriendLastDrinksTitle,
+                  tr(context, (l) => l.lastDrinks, kFriendLastDrinksTitle),
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),
                 if (recent.isEmpty)
-                  const Text(
-                    kFriendNoDrinksCopy,
-                    style: TextStyle(color: AppColors.chocolate),
+                  Text(
+                    tr(context, (l) => l.noDrinksYetShort, kFriendNoDrinksCopy),
+                    style: const TextStyle(color: AppColors.chocolate),
                   )
                 else
                   for (final drink in recent) ...[
@@ -225,9 +233,9 @@ class _FriendSkeleton extends StatelessWidget {
           children: [
             Text(username, style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 12),
-            const Text(
-              kFriendLoadingCopy,
-              style: TextStyle(
+            Text(
+              tr(context, (l) => l.loadingTheirLog, kFriendLoadingCopy),
+              style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
                 color: AppColors.chocolate,

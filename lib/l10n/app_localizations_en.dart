@@ -501,4 +501,115 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get languageSqlHint =>
       'Paste supabase/profiles_app_language.sql in the Supabase SQL editor.';
+
+  @override
+  String get socialTitle => 'Social';
+
+  @override
+  String get loadingFriends => 'Loading friends…';
+
+  @override
+  String get loadSocialError => 'Couldn’t load Social.';
+
+  @override
+  String get searchUsernames => 'Search usernames';
+
+  @override
+  String get searchIdle => 'Type a username to find people on Tea Ranker.';
+
+  @override
+  String get searchEmpty => 'No usernames match.';
+
+  @override
+  String get sendFriendRequest => 'Send friend request';
+
+  @override
+  String get sendingRequest => 'Sending…';
+
+  @override
+  String get requestSent => 'Requested';
+
+  @override
+  String get alreadyFriends => 'Friends';
+
+  @override
+  String get invitedYou => 'Invited you';
+
+  @override
+  String get invitations => 'Invitations';
+
+  @override
+  String get noInvitations => 'No invitations right now.';
+
+  @override
+  String get accept => 'Accept';
+
+  @override
+  String get decline => 'Decline';
+
+  @override
+  String get friendsTitle => 'Friends';
+
+  @override
+  String get noFriends =>
+      'No friends yet. Search a username to send a request.';
+
+  @override
+  String get lastDrinks => 'Last drinks';
+
+  @override
+  String get loadingTheirLog => 'Loading their log…';
+
+  @override
+  String get loadFriendError => 'Couldn’t load this friend’s log.';
+
+  @override
+  String get hangoutInvitations => 'Hangout invitations';
+
+  @override
+  String get hangoutSheetDone => 'Done';
+
+  @override
+  String get loadingTheirDrink => 'Loading their drink…';
+
+  @override
+  String get loadHangoutDrinkError => 'Couldn’t load this drink.';
+
+  @override
+  String get someone => 'Someone';
+
+  @override
+  String get friendFallback => 'Friend';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String drinksLogged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count drinks logged',
+      one: '1 drink logged',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String favoriteDrinkLine(String drink) {
+    return 'Favorite drink  $drink';
+  }
+
+  @override
+  String get sendRequestFailed =>
+      'Couldn’t send that request. Paste supabase/friendships_status_and_rls.sql in the Supabase SQL editor.';
+
+  @override
+  String get acceptInviteFailed => 'Couldn’t accept that invitation.';
+
+  @override
+  String get declineInviteFailed => 'Couldn’t decline that invitation.';
+
+  @override
+  String get openHangoutFailed => 'Couldn’t open that hangout.';
 }
