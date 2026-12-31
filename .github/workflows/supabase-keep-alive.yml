@@ -1,0 +1,47 @@
+# Pings Supabase Postgres every 4 days via the no-op public.keep_alive() RPC
+# so the Free Tier database does not pause after 7 days of inactivity.
+# Requires pasting supabase/keep_alive_rpc.sql once in the Supabase SQL Editor.
+name: Supabase keep-alive
+
+on:
+  schedule:
+    # Every 4 days at 03:17 UTC (leaves 3 days of buffer inside the 7-day window).
+    - cron: '17 3 */4 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase keep_alive RPC
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "::error::Add repository secrets SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY (publishable/anon key only — never service_role)."
+            exit 1
+          fi
+
+          ENDPOINT="${SUPABASE_URL%/}/rest/v1/rpc/keep_alive"
+          RESPONSE=$(curl --silent --show-error --max-time 30 \
+            --write-out "\n%{http_code}" \
+            -X POST "$ENDPOINT" \
+            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+            -H "Authorization: Bearer $SUPABASE_PUBLISHABLE_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{}')
+
+          HTTP_CODE=$(printf '%s' "$RESPONSE" | tail -n 1)
+          BODY=$(printf '%s' "$RESPONSE" | sed '$d')
+
+          if [ "$HTTP_CODE" -lt 200 ] || [ "$HTTP_CODE" -ge 300 ]; then
+            echo "::error::Keep-alive failed with HTTP $HTTP_CODE: $BODY"
+            echo "If you see PGRST202 / function not found, paste supabase/keep_alive_rpc.sql in the Supabase SQL Editor."
+            exit 1
+          fi
+
+          echo "Supabase keep-alive OK (HTTP $HTTP_CODE): $BODY"

@@ -87,14 +87,22 @@ Add a localhost redirect only if you are testing confirmation against a local `f
 
 ## How Joshua ships
 
-Origin is the source of truth. GitHub `main` is what Pages builds.
+GitHub (`joshua-eversole/tea-ranker-app`) is the sole source of truth, and GitHub Pages builds directly from `main`.
 
-1. Merge the Origin PR into **`main`**.
-2. On your machine: `git pull origin main`.
-3. Push that `main` to GitHub: `git push github main` (remote `joshua-eversole/tea-ranker-app`).
-4. GitHub Actions **Deploy web PWA** publishes to **https://joshua-eversole.github.io/tea-ranker-app/**.
+1. Create a feature branch from `main` and push it to `origin`.
+2. Open a Pull Request on GitHub, review the changes, and merge into `main`.
+3. GitHub Actions **Deploy web PWA** automatically publishes to **https://joshua-eversole.github.io/tea-ranker-app/**.
 
 The web build sets `--base-href /tea-ranker-app/` to match this project site.
+
+### Supabase keep-alive
+
+Supabase Free Tier pauses projects after 7 days of database inactivity. To prevent that without paid services or `service_role`:
+
+1. Paste [`supabase/keep_alive_rpc.sql`](supabase/keep_alive_rpc.sql) once in the Supabase SQL Editor. It adds a no-op `public.keep_alive()` function that returns `now()` and exposes zero user data.
+2. [`.github/workflows/supabase-keep-alive.yml`](.github/workflows/supabase-keep-alive.yml) calls that RPC every 4 days using the existing `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` secrets (and can be triggered manually via **Actions → Supabase keep-alive → Run workflow**).
+
+> Note: GitHub automatically disables scheduled workflows if a repository has no commits for 60 days; re-enable it from the Actions tab if you take a longer break from committing.
 
 ### GitHub Pages (one-time)
 
