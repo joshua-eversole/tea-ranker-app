@@ -23,13 +23,14 @@ class WashChoiceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = TeaThemeTokens.of(context);
     return Material(
       color: fill,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(
-          color: selected ? AppColors.boba : AppColors.seed,
-          width: selected ? 3 : 1,
+          color: selected ? tokens.accent : tokens.borderColor,
+          width: selected ? 3 : tokens.borderWidth,
         ),
       ),
       child: InkWell(

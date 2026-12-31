@@ -47,6 +47,7 @@ class TeaRankerApp extends StatefulWidget {
 }
 
 class _TeaRankerAppState extends State<TeaRankerApp> {
+  final AppearanceController _appearance = AppearanceController();
   TeaRepository? _repo;
   AuthRefresh? _auth;
   GoRouter? _router;
@@ -54,6 +55,7 @@ class _TeaRankerAppState extends State<TeaRankerApp> {
   @override
   void initState() {
     super.initState();
+    _appearance.load();
     if (!AppConfig.isConfigured) return;
     _repo = TeaRepository(Supabase.instance.client);
     _auth = AuthRefresh();
@@ -71,6 +73,7 @@ class _TeaRankerAppState extends State<TeaRankerApp> {
 
   @override
   void dispose() {
+    _appearance.dispose();
     _auth?.dispose();
     _repo?.dispose();
     super.dispose();
@@ -79,31 +82,40 @@ class _TeaRankerAppState extends State<TeaRankerApp> {
   @override
   Widget build(BuildContext context) {
     if (!AppConfig.isConfigured) {
-      return MaterialApp(
-        title: 'Tea Ranker',
-        theme: buildTeaTheme(),
-        locale: const Locale('en'),
-        localizationsDelegates: teaL10nDelegates,
-        supportedLocales: teaL10nLocales,
-        home: const SetupScreen(),
-      );
-    }
-    return ListenableBuilder(
-      listenable: _repo!,
-      builder: (context, _) {
-        final language = _repo!.account?.appLanguage ?? AppLanguage.mix;
-        return AppLanguageScope(
-          language: language,
-          child: MaterialApp.router(
+      return AppearanceScope(
+        controller: _appearance,
+        child: ListenableBuilder(
+          listenable: _appearance,
+          builder: (context, _) => MaterialApp(
             title: 'Tea Ranker',
-            theme: buildTeaTheme(),
-            locale: language.materialLocale,
+            theme: buildTeaTheme(mood: _appearance.mood),
+            locale: const Locale('en'),
             localizationsDelegates: teaL10nDelegates,
             supportedLocales: teaL10nLocales,
-            routerConfig: _router!,
+            home: const SetupScreen(),
           ),
-        );
-      },
+        ),
+      );
+    }
+    return AppearanceScope(
+      controller: _appearance,
+      child: ListenableBuilder(
+        listenable: Listenable.merge([_repo!, _appearance]),
+        builder: (context, _) {
+          final language = _repo!.account?.appLanguage ?? AppLanguage.mix;
+          return AppLanguageScope(
+            language: language,
+            child: MaterialApp.router(
+              title: 'Tea Ranker',
+              theme: buildTeaTheme(mood: _appearance.mood),
+              locale: language.materialLocale,
+              localizationsDelegates: teaL10nDelegates,
+              supportedLocales: teaL10nLocales,
+              routerConfig: _router!,
+            ),
+          );
+        },
+      ),
     );
   }
 }

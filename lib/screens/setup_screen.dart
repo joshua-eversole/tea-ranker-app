@@ -10,7 +10,7 @@ class SetupScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return PhoneFrame(
       child: Scaffold(
-        backgroundColor: AppColors.cream,
+        backgroundColor: TeaThemeTokens.of(context).canvas,
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(24),

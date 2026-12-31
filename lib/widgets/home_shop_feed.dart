@@ -58,6 +58,7 @@ class _FeedLayoutIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = TeaThemeTokens.of(context);
     return IconButton(
       tooltip: tooltip,
       onPressed: onTap,
@@ -66,7 +67,7 @@ class _FeedLayoutIcon extends StatelessWidget {
         minWidth: AppLayout.minTap,
         minHeight: AppLayout.minTap,
       ),
-      icon: Icon(icon, color: selected ? AppColors.boba : AppColors.chocolate),
+      icon: Icon(icon, color: selected ? tokens.accent : tokens.muted),
     );
   }
 }
@@ -117,7 +118,7 @@ class HomeShopGridTile extends StatelessWidget {
                   Flexible(
                     child: Text(
                       visitCountCopy(context, item.visitCount),
-                      style: const TextStyle(color: AppColors.chocolate),
+                      style: TextStyle(color: TeaThemeTokens.of(context).muted),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),

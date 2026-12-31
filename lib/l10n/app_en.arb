@@ -217,5 +217,14 @@
   "sendRequestFailed": "Couldn’t send that request. Paste supabase/friendships_status_and_rls.sql in the Supabase SQL editor.",
   "acceptInviteFailed": "Couldn’t accept that invitation.",
   "declineInviteFailed": "Couldn’t decline that invitation.",
-  "openHangoutFailed": "Couldn’t open that hangout."
+  "openHangoutFailed": "Couldn’t open that hangout.",
+  "appearanceTitle": "Appearance",
+  "teaThemeLabel": "Tea theme",
+  "themeMilkTea": "Milk Tea",
+  "themeWhiteTea": "White Tea",
+  "themeHoneyOolong": "Honey Oolong",
+  "themeMatcha": "Matcha",
+  "themeRoastedPuer": "Roasted Pu’er",
+  "showChipColorsTitle": "Tea & topping colors",
+  "showChipColorsSubtitle": "Show custom colors on tea types and toppings, or switch off for calm theme-matched chips."
 }

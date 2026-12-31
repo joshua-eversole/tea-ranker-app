@@ -821,7 +821,7 @@ class _DrinkLoggerScreenState extends State<DrinkLoggerScreen> {
             // Shell already pads for the nav + home indicator. Skip SafeArea
             // so Save sits just above the bar while Add stays `watching`.
             Material(
-              color: AppColors.cream,
+              color: TeaThemeTokens.of(context).canvas,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                 child: SizedBox(

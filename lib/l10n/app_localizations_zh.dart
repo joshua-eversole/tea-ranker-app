@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -597,6 +596,33 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get openHangoutFailed => '無法開啟該揪團。';
+
+  @override
+  String get appearanceTitle => '外觀';
+
+  @override
+  String get teaThemeLabel => '茶飲主題';
+
+  @override
+  String get themeMilkTea => '奶茶';
+
+  @override
+  String get themeWhiteTea => '白茶';
+
+  @override
+  String get themeHoneyOolong => '蜜香烏龍';
+
+  @override
+  String get themeMatcha => '抹茶';
+
+  @override
+  String get themeRoastedPuer => '熟普洱';
+
+  @override
+  String get showChipColorsTitle => '茶種與配料顏色';
+
+  @override
+  String get showChipColorsSubtitle => '在茶種與配料標籤顯示自訂顏色，關閉則使用柔和主題色。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1191,4 +1217,31 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get openHangoutFailed => '無法開啟該揪團。';
+
+  @override
+  String get appearanceTitle => '外觀';
+
+  @override
+  String get teaThemeLabel => '茶飲主題';
+
+  @override
+  String get themeMilkTea => '奶茶';
+
+  @override
+  String get themeWhiteTea => '白茶';
+
+  @override
+  String get themeHoneyOolong => '蜜香烏龍';
+
+  @override
+  String get themeMatcha => '抹茶';
+
+  @override
+  String get themeRoastedPuer => '熟普洱';
+
+  @override
+  String get showChipColorsTitle => '茶種與配料顏色';
+
+  @override
+  String get showChipColorsSubtitle => '在茶種與配料標籤顯示自訂顏色，關閉則使用柔和主題色。';
 }

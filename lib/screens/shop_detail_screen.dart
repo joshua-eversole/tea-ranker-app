@@ -6,6 +6,8 @@ import '../data/shop_brands.dart';
 import '../data/tea_repository.dart';
 import '../l10n/chrome.dart';
 import '../theme/tokens.dart';
+import '../theme/topping_colors.dart';
+import '../grading/grade.dart';
 import '../widgets/drink_visit_facts.dart';
 import '../widgets/drink_visit_overview.dart';
 import '../widgets/grade_circle.dart';
@@ -25,7 +27,6 @@ Future<bool> confirmDeleteVisit(BuildContext context) async {
     context: context,
     builder: (context) {
       return AlertDialog(
-        backgroundColor: AppColors.cream,
         title: Text(tr(context, (l) => l.deleteVisit, 'Delete visit')),
         content: Text(
           tr(context, (l) => l.deleteVisitConfirm, kDeleteVisitConfirmMessage),
@@ -121,7 +122,6 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
         context: context,
         builder: (context) {
           return AlertDialog(
-            backgroundColor: AppColors.cream,
             title: Text(tr(context, (l) => l.shopNotes, kShopNotesTitle)),
             content: TextField(
               controller: notes,
@@ -215,8 +215,15 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
         }
         final feed = item!;
         final brand = widget.repo.brandFor(feed.shop);
+        final tokens = TeaThemeTokens.of(context);
+        final pageWash = tokens.adaptWash(
+          shopDetailsPageWash(brand: brand, band: feed.band),
+          sourceHue: brand?.selectedHex != null
+              ? colorFromHex(brand!.selectedHex)
+              : (feed.band == null ? null : colorsForMark(feed.band!.label).$1),
+        );
         return ColoredBox(
-          color: shopDetailsPageWash(brand: brand, band: feed.band),
+          color: pageWash,
           child: SafeArea(
             child: Column(
               children: [
@@ -262,7 +269,7 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
                     alignment: Alignment.centerLeft,
                     child: Text(
                       visitCountCopy(context, feed.visitCount),
-                      style: const TextStyle(color: AppColors.chocolate),
+                      style: TextStyle(color: tokens.muted),
                     ),
                   ),
                 ),
@@ -319,7 +326,7 @@ class ShopNotesBlock extends StatelessWidget {
                   ? tr(context, (l) => l.addShopNotes, kAddShopNotesHint)
                   : text,
               style: TextStyle(
-                color: AppColors.chocolate,
+                color: TeaThemeTokens.of(context).muted,
                 fontSize: 13,
                 fontStyle: empty ? FontStyle.italic : FontStyle.normal,
                 height: 1.3,

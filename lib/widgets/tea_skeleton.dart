@@ -54,16 +54,17 @@ class TeaBone extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = TeaThemeTokens.of(context);
     return Container(
       height: height,
       width: width ?? (circle ? height : null),
       decoration: BoxDecoration(
-        color: AppSurfaces.bone,
+        color: tokens.bone,
         shape: circle ? BoxShape.circle : BoxShape.rectangle,
         borderRadius: circle
             ? null
-            : BorderRadius.circular(AppRadii.card),
-        border: Border.all(color: AppColors.seed.withValues(alpha: 0.7)),
+            : BorderRadius.circular(tokens.cardRadius),
+        border: Border.all(color: tokens.borderColor),
       ),
     );
   }

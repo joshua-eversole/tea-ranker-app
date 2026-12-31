@@ -34,7 +34,7 @@ class BrewingScreen extends StatelessWidget {
               Text(
                 subhead,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.chocolate),
+                style: TextStyle(color: TeaThemeTokens.of(context).muted),
               ),
             ],
           ),

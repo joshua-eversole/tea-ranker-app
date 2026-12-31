@@ -14,6 +14,7 @@ class ToppingChip extends StatelessWidget {
     this.selected = false,
     this.compact = false,
     this.addNew = false,
+    this.forceColor = false,
     this.onTap,
   });
 
@@ -21,6 +22,7 @@ class ToppingChip extends StatelessWidget {
     ToppingRow topping, {
     bool selected = false,
     bool compact = false,
+    bool forceColor = false,
     VoidCallback? onTap,
   }) {
     return ToppingChip(
@@ -29,6 +31,7 @@ class ToppingChip extends StatelessWidget {
       intensity: topping.colorIntensity,
       selected: selected,
       compact: compact,
+      forceColor: forceColor,
       onTap: onTap,
     );
   }
@@ -85,12 +88,41 @@ class ToppingChip extends StatelessWidget {
   final bool selected;
   final bool compact;
   final bool addNew;
+  final bool forceColor;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final fill = toppingFill(colorHex: colorHex, intensity: intensity);
-    final onFill = addNew ? AppColors.boba : toppingLabelColor(fill);
+    final tokens = TeaThemeTokens.of(context);
+    final showColors = forceColor || AppearanceScope.showChipColorsOf(context);
+    final Color fill;
+    final Color onFill;
+    final BorderSide side;
+
+    if (addNew) {
+      fill = tokens.isDark ? tokens.surface : toppingFill(
+        colorHex: colorHex,
+        intensity: intensity,
+      );
+      onFill = tokens.isDark ? tokens.ink : AppColors.boba;
+      side = BorderSide(
+        color: tokens.isDark ? tokens.accent : AppColors.boba,
+        width: 1.5,
+      );
+    } else if (!showColors) {
+      fill = selected ? tokens.accent : tokens.surfaceAlt;
+      onFill = selected ? tokens.onAccent : tokens.ink;
+      side = selected
+          ? BorderSide(color: tokens.accent, width: 1.5)
+          : BorderSide(color: tokens.borderColor);
+    } else {
+      fill = toppingFill(colorHex: colorHex, intensity: intensity);
+      onFill = toppingLabelColor(fill);
+      side = selected
+          ? BorderSide(color: onFill, width: 2)
+          : BorderSide(color: fill.withValues(alpha: 0.01));
+    }
+
     final pad = compact
         ? const EdgeInsets.symmetric(horizontal: 10, vertical: 4)
         : const EdgeInsets.symmetric(horizontal: 12, vertical: 8);
@@ -101,14 +133,6 @@ class ToppingChip extends StatelessWidget {
           ? FontWeight.w700
           : (selected ? FontWeight.w600 : FontWeight.w400),
     );
-    final BorderSide side;
-    if (addNew) {
-      side = const BorderSide(color: AppColors.boba, width: 1.5);
-    } else if (selected) {
-      side = BorderSide(color: onFill, width: 2);
-    } else {
-      side = BorderSide(color: fill.withValues(alpha: 0.01));
-    }
 
     final pill = AnimatedContainer(
       duration: const Duration(milliseconds: 120),

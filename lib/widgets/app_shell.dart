@@ -52,10 +52,11 @@ class AppShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     final barBlock = AppLayout.barContentHeight + bottomInset;
+    final tokens = TeaThemeTokens.of(context);
 
     return PhoneFrame(
       child: Scaffold(
-        backgroundColor: AppColors.cream,
+        backgroundColor: tokens.canvas,
         body: Stack(
           children: [
             Positioned.fill(
@@ -68,25 +69,36 @@ class AppShell extends StatelessWidget {
               left: 0,
               right: 0,
               bottom: 0,
-              child: Material(
-                color: AppColors.seed,
-                child: Padding(
-                  padding: EdgeInsets.only(bottom: bottomInset),
-                  child: SizedBox(
-                    height: AppLayout.barContentHeight,
-                    child: Row(
-                      children: [
-                        // Add + overhangs from the left; this spacer keeps
-                        // Home in its equal quarter and is not a fifth tab.
-                        const SizedBox(width: AppLayout.addSlotSize + 8),
-                        Expanded(
-                          child: TeaNavBar(
-                            selectedIndex: _tabIndex,
-                            onSelect: (i) => _onTabChange(context, i),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: tokens.navBg,
+                  border: Border(
+                    top: BorderSide(
+                      color: tokens.borderColor,
+                      width: tokens.borderWidth,
+                    ),
+                  ),
+                ),
+                child: Material(
+                  color: Colors.transparent,
+                  child: Padding(
+                    padding: EdgeInsets.only(bottom: bottomInset),
+                    child: SizedBox(
+                      height: AppLayout.barContentHeight,
+                      child: Row(
+                        children: [
+                          // Add + overhangs from the left; this spacer keeps
+                          // Home in its equal quarter and is not a fifth tab.
+                          const SizedBox(width: AppLayout.addSlotSize + 8),
+                          Expanded(
+                            child: TeaNavBar(
+                              selectedIndex: _tabIndex,
+                              onSelect: (i) => _onTabChange(context, i),
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                      ],
+                          const SizedBox(width: 8),
+                        ],
+                      ),
                     ),
                   ),
                 ),

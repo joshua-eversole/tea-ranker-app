@@ -273,7 +273,7 @@ class _SocialScreenState extends State<SocialScreen> {
           if (invites.isEmpty && _hangouts.isEmpty)
             Text(
               tr(context, (l) => l.noInvitations, kNoInvitationsCopy),
-              style: const TextStyle(color: AppColors.chocolate),
+              style: TextStyle(color: TeaThemeTokens.of(context).muted),
             )
           else ...[
             for (final invite in invites)
@@ -316,7 +316,7 @@ class _SocialScreenState extends State<SocialScreen> {
           if (friends.isEmpty)
             Text(
               tr(context, (l) => l.noFriends, kNoFriendsCopy),
-              style: const TextStyle(color: AppColors.chocolate),
+              style: TextStyle(color: TeaThemeTokens.of(context).muted),
             )
           else
             for (final friend in friends) ...[
@@ -352,16 +352,17 @@ class _SearchResults extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final muted = TeaThemeTokens.of(context).muted;
     if (needle.trim().isEmpty) {
       return Text(
         tr(context, (l) => l.searchIdle, kSocialSearchIdle),
-        style: const TextStyle(color: AppColors.chocolate),
+        style: TextStyle(color: muted),
       );
     }
     if (matches.isEmpty) {
       return Text(
         tr(context, (l) => l.searchEmpty, kSocialSearchEmpty),
-        style: const TextStyle(color: AppColors.chocolate),
+        style: TextStyle(color: muted),
       );
     }
     return Column(
@@ -397,6 +398,7 @@ class _SearchTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final muted = TeaThemeTokens.of(context).muted;
     final canSend = canSendFriendRequest(relation) && !busy;
     return ListTile(
       contentPadding: EdgeInsets.zero,
@@ -408,15 +410,15 @@ class _SearchTile extends StatelessWidget {
       trailing: switch (relation) {
         FriendRelation.accepted => Text(
           tr(context, (l) => l.alreadyFriends, kAlreadyFriendsLabel),
-          style: const TextStyle(color: AppColors.chocolate),
+          style: TextStyle(color: muted),
         ),
         FriendRelation.outgoingPending => Text(
           tr(context, (l) => l.requestSent, kFriendRequestSentLabel),
-          style: const TextStyle(color: AppColors.chocolate),
+          style: TextStyle(color: muted),
         ),
         FriendRelation.incomingPending => Text(
           tr(context, (l) => l.invitedYou, kInvitedYouLabel),
-          style: const TextStyle(color: AppColors.chocolate),
+          style: TextStyle(color: muted),
         ),
         _ => TextButton(
           onPressed: canSend ? onSend : null,
@@ -470,9 +472,12 @@ class HangoutInviteTile extends StatelessWidget {
             if (shopLabel.isNotEmpty)
               Text(
                 shopLabel,
-                style: const TextStyle(color: AppColors.chocolate),
+                style: TextStyle(color: TeaThemeTokens.of(context).muted),
               ),
-            Text(date, style: const TextStyle(color: AppColors.chocolate)),
+            Text(
+              date,
+              style: TextStyle(color: TeaThemeTokens.of(context).muted),
+            ),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
@@ -553,10 +558,10 @@ class _SocialSkeleton extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               tr(context, (l) => l.loadingFriends, kSocialLoadingCopy),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
-                color: AppColors.chocolate,
+                color: TeaThemeTokens.of(context).muted,
               ),
             ),
             const SizedBox(height: 20),

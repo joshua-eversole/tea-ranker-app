@@ -93,10 +93,10 @@ class _HomeEmpty extends StatelessWidget {
             Center(
               child: Text(
                 tr(context, (l) => l.noDrinksYet, 'No drinks yet.'),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.boba,
+                  color: TeaThemeTokens.of(context).ink,
                 ),
               ),
             ),
@@ -178,10 +178,10 @@ class HomeLoadSkeleton extends StatelessWidget {
               const SizedBox(height: 12),
               Text(
                 loadingCopy!,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.chocolate,
+                  color: TeaThemeTokens.of(context).muted,
                 ),
               ),
             ],
@@ -348,7 +348,9 @@ class _ShopCard extends StatelessWidget {
                         const SizedBox(height: 4),
                         Text(
                           visitCountCopy(context, item.visitCount),
-                          style: const TextStyle(color: AppColors.chocolate),
+                          style: TextStyle(
+                            color: TeaThemeTokens.of(context).muted,
+                          ),
                         ),
                       ],
                     ),
