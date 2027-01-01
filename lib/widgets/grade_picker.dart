@@ -29,6 +29,7 @@ class GradeSegments extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = TeaThemeTokens.of(context);
     return Row(
       children: [
         for (final g in LetterGrade.values)
@@ -37,26 +38,33 @@ class GradeSegments extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 3),
               child: AspectRatio(
                 aspectRatio: 1,
-                child: Material(
-                  color: colorsForMark(g.letter).$1,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    side: BorderSide(
-                      color: selected == g ? AppColors.boba : Colors.transparent,
-                      width: 3,
+                child: AnimatedOpacity(
+                  duration: const Duration(milliseconds: 140),
+                  opacity: selected == null || selected == g ? 1.0 : 0.48,
+                  child: Material(
+                    color: colorsForMark(g.letter).$1,
+                    elevation: selected == g ? 3 : 0,
+                    shadowColor: tokens.shadowColor,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      side: BorderSide(
+                        color: selected == g ? tokens.ink : Colors.transparent,
+                        width: 2.5,
+                      ),
                     ),
-                  ),
-                  child: InkWell(
-                    onTap: () => onPick(g),
-                    child: Center(
-                      child: Text(
-                        g.letter,
-                        style: TextStyle(
-                          fontFamily: 'Nunito',
-                          fontWeight: FontWeight.w800,
-                          fontSize: 16,
-                          color: colorsForMark(g.letter).$2,
-                          height: 1,
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () => onPick(g),
+                      child: Center(
+                        child: Text(
+                          g.letter,
+                          style: TextStyle(
+                            fontFamily: 'Nunito',
+                            fontWeight: FontWeight.w800,
+                            fontSize: 17,
+                            color: colorsForMark(g.letter).$2,
+                            height: 1,
+                          ),
                         ),
                       ),
                     ),
@@ -70,7 +78,8 @@ class GradeSegments extends StatelessWidget {
   }
 }
 
-/// Compact optional chips. Selected fill uses the letter color; rest is seed.
+/// Compact optional chips. Selected fill uses the letter color; unselected uses
+/// theme-aware surface chips so they stay legible in light and dark moods.
 class CompactGradeChips extends StatelessWidget {
   const CompactGradeChips({
     super.key,
@@ -114,16 +123,18 @@ class _CompactChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = TeaThemeTokens.of(context);
     final colors = colorsForMark(grade.letter);
-    return Container(
-      width: 28,
-      height: 28,
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 120),
+      width: 30,
+      height: 30,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: selected ? colors.$1 : AppColors.seed,
+        color: selected ? colors.$1 : tokens.surface,
         shape: BoxShape.circle,
         border: Border.all(
-          color: selected ? AppColors.boba : AppColors.seed,
+          color: selected ? tokens.ink : tokens.borderColor,
           width: selected ? 2 : 1,
         ),
       ),
@@ -133,7 +144,7 @@ class _CompactChip extends StatelessWidget {
           fontFamily: 'Nunito',
           fontWeight: FontWeight.w800,
           fontSize: 12,
-          color: selected ? colors.$2 : AppColors.boba,
+          color: selected ? colors.$2 : tokens.muted,
           height: 1,
         ),
       ),
@@ -141,7 +152,8 @@ class _CompactChip extends StatelessWidget {
   }
 }
 
-/// Optional rows under overall. Tea / Taste / Price always; Toppings last
+/// Optional rows under overall. Always visible immediately in a recessed inset
+/// panel with a clear optional cue. Tea / Taste / Price always; Toppings last
 /// and only when at least one topping is selected. Skip stays null.
 class SubratingBlock extends StatelessWidget {
   const SubratingBlock({
@@ -163,37 +175,70 @@ class SubratingBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const SizedBox(height: 12),
-        Text(
-          tr(context, (l) => l.subratingSkipHint, kSubratingSkipHint),
-          style: const TextStyle(color: AppColors.chocolate, fontSize: 12),
-        ),
-        const SizedBox(height: 4),
-        _SubratingRow(
-          kind: SubratingKind.tea,
-          selected: tea,
-          onChanged: onChanged,
-        ),
-        _SubratingRow(
-          kind: SubratingKind.taste,
-          selected: taste,
-          onChanged: onChanged,
-        ),
-        _SubratingRow(
-          kind: SubratingKind.price,
-          selected: price,
-          onChanged: onChanged,
-        ),
-        if (showToppings)
+    final tokens = TeaThemeTokens.of(context);
+    return Container(
+      margin: const EdgeInsets.only(top: 14),
+      padding: const EdgeInsets.fromLTRB(12, 10, 8, 8),
+      decoration: BoxDecoration(
+        color: tokens.surfaceAlt.withValues(alpha: tokens.isDark ? 0.55 : 0.65),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: tokens.borderColor),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: tokens.surface,
+                  borderRadius: BorderRadius.circular(AppRadii.chip),
+                  border: Border.all(color: tokens.borderColor),
+                ),
+                child: Text(
+                  tr(context, (l) => l.optionalTag, 'Optional'),
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: tokens.muted,
+                    letterSpacing: 0.2,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  tr(context, (l) => l.subratingSkipHint, kSubratingSkipHint),
+                  style: TextStyle(color: tokens.muted, fontSize: 12),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
           _SubratingRow(
-            kind: SubratingKind.toppings,
-            selected: toppings,
+            kind: SubratingKind.tea,
+            selected: tea,
             onChanged: onChanged,
           ),
-      ],
+          _SubratingRow(
+            kind: SubratingKind.taste,
+            selected: taste,
+            onChanged: onChanged,
+          ),
+          _SubratingRow(
+            kind: SubratingKind.price,
+            selected: price,
+            onChanged: onChanged,
+          ),
+          if (showToppings)
+            _SubratingRow(
+              kind: SubratingKind.toppings,
+              selected: toppings,
+              onChanged: onChanged,
+            ),
+        ],
+      ),
     );
   }
 }
@@ -224,18 +269,19 @@ class _SubratingRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = TeaThemeTokens.of(context);
     return Padding(
       padding: const EdgeInsets.only(top: 2),
       child: Row(
         children: [
           SizedBox(
-            width: 76,
+            width: 72,
             child: Text(
               _subratingLabel(context, kind),
-              style: const TextStyle(
+              style: TextStyle(
                 fontWeight: FontWeight.w600,
                 fontSize: 13,
-                color: AppColors.chocolate,
+                color: selected != null ? tokens.ink : tokens.muted,
               ),
             ),
           ),

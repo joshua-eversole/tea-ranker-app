@@ -91,6 +91,7 @@ class _ShopNameFieldState extends State<ShopNameField> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = TeaThemeTokens.of(context);
     final suggestions = shopLoggerSuggestions(
       ownShops: widget.shops,
       otherShops: _others,
@@ -106,43 +107,63 @@ class _ShopNameFieldState extends State<ShopNameField> {
           decoration: InputDecoration(
             labelText: tr(context, (l) => l.shop, 'Shop'),
             hintText: tr(context, (l) => l.shopHint, 'English or 中文'),
-            border: InputBorder.none,
-            enabledBorder: InputBorder.none,
-            focusedBorder: InputBorder.none,
-            filled: false,
+            prefixIcon: Icon(
+              Icons.storefront_outlined,
+              size: 20,
+              color: tokens.muted,
+            ),
+            isDense: true,
           ),
         ),
         if (suggestions.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.only(bottom: 4),
-            child: Column(
-              children: [
-                for (final hit in suggestions)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    minLeadingWidth: 28,
-                    leading: const Icon(
-                      Icons.storefront_outlined,
-                      color: AppColors.chocolate,
+            padding: const EdgeInsets.only(top: 8),
+            child: Material(
+              color: tokens.surfaceAlt.withValues(alpha: 0.65),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: BorderSide(color: tokens.borderColor),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                children: [
+                  for (var i = 0; i < suggestions.length; i++) ...[
+                    if (i > 0) Divider(height: 1, color: tokens.borderColor),
+                    ListTile(
+                      dense: true,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 2,
+                      ),
+                      minLeadingWidth: 24,
+                      leading: Icon(
+                        Icons.storefront_outlined,
+                        size: 18,
+                        color: tokens.muted,
+                      ),
+                      title: Text(
+                        shopLineName(
+                          suggestions[i].shop,
+                          appLanguageOf(context),
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      subtitle: suggestions[i].createdByAnotherUser
+                          ? Text(
+                              tr(
+                                context,
+                                (l) => l.createdByAnotherUser,
+                                kCreatedByAnotherUserSubtitle,
+                              ),
+                            )
+                          : null,
+                      onTap: () => _pick(suggestions[i].shop),
                     ),
-                    title: Text(
-                      shopLineName(hit.shop, appLanguageOf(context)),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    subtitle: hit.createdByAnotherUser
-                        ? Text(
-                            tr(
-                              context,
-                              (l) => l.createdByAnotherUser,
-                              kCreatedByAnotherUserSubtitle,
-                            ),
-                          )
-                        : null,
-                    onTap: () => _pick(hit.shop),
-                  ),
-              ],
+                  ],
+                ],
+              ),
             ),
           ),
       ],

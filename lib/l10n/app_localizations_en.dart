@@ -639,4 +639,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get showChipColorsSubtitle =>
       'Show custom colors on tea types and toppings, or switch off for calm theme-matched chips.';
+
+  @override
+  String get loggerSectionOrder => 'The order';
+
+  @override
+  String get loggerSectionTeaBase => 'Tea & base';
+
+  @override
+  String get loggerSectionToppings => 'Toppings';
+
+  @override
+  String get loggerSectionVerdict => 'Verdict';
+
+  @override
+  String get optionalTag => 'Optional';
+
+  @override
+  String get today => 'Today';
 }

@@ -80,9 +80,12 @@ class _LoggerToppingsPickerState extends State<LoggerToppingsPicker> {
               ),
           ],
         ),
-        const Padding(
-          padding: EdgeInsets.symmetric(vertical: 8),
-          child: Divider(height: 1, color: AppColors.seed),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Divider(
+            height: 1,
+            color: TeaThemeTokens.of(context).borderColor,
+          ),
         ),
         LayoutBuilder(
           builder: (context, constraints) {

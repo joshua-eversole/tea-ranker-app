@@ -93,7 +93,7 @@ class _PrimaryTypeTile extends StatelessWidget {
       icon: TwoTeaLeavesIcon(
         color: leafColor,
         pearlColor: fill,
-        size: 36,
+        size: 40,
       ),
     );
   }

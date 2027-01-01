@@ -1250,6 +1250,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show custom colors on tea types and toppings, or switch off for calm theme-matched chips.'**
   String get showChipColorsSubtitle;
+
+  /// No description provided for @loggerSectionOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'The order'**
+  String get loggerSectionOrder;
+
+  /// No description provided for @loggerSectionTeaBase.
+  ///
+  /// In en, this message translates to:
+  /// **'Tea & base'**
+  String get loggerSectionTeaBase;
+
+  /// No description provided for @loggerSectionToppings.
+  ///
+  /// In en, this message translates to:
+  /// **'Toppings'**
+  String get loggerSectionToppings;
+
+  /// No description provided for @loggerSectionVerdict.
+  ///
+  /// In en, this message translates to:
+  /// **'Verdict'**
+  String get loggerSectionVerdict;
+
+  /// No description provided for @optionalTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get optionalTag;
+
+  /// No description provided for @today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get today;
 }
 
 class _AppLocalizationsDelegate
