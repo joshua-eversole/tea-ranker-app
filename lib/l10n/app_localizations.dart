@@ -78,7 +78,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -86,7 +87,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -1193,6 +1196,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn’t open that hangout.'**
   String get openHangoutFailed;
+
+  /// No description provided for @appearanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearanceTitle;
+
+  /// No description provided for @teaThemeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tea theme'**
+  String get teaThemeLabel;
+
+  /// No description provided for @themeMilkTea.
+  ///
+  /// In en, this message translates to:
+  /// **'Milk Tea'**
+  String get themeMilkTea;
+
+  /// No description provided for @themeWhiteTea.
+  ///
+  /// In en, this message translates to:
+  /// **'White Tea'**
+  String get themeWhiteTea;
+
+  /// No description provided for @themeHoneyOolong.
+  ///
+  /// In en, this message translates to:
+  /// **'Honey Oolong'**
+  String get themeHoneyOolong;
+
+  /// No description provided for @themeMatcha.
+  ///
+  /// In en, this message translates to:
+  /// **'Matcha'**
+  String get themeMatcha;
+
+  /// No description provided for @themeRoastedPuer.
+  ///
+  /// In en, this message translates to:
+  /// **'Roasted Pu’er'**
+  String get themeRoastedPuer;
+
+  /// No description provided for @showChipColorsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tea & topping colors'**
+  String get showChipColorsTitle;
+
+  /// No description provided for @showChipColorsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show custom colors on tea types and toppings, or switch off for calm theme-matched chips.'**
+  String get showChipColorsSubtitle;
 }
 
 class _AppLocalizationsDelegate

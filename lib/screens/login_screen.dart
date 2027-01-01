@@ -51,9 +51,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = TeaThemeTokens.of(context);
     return PhoneFrame(
       child: Scaffold(
-        backgroundColor: AppColors.cream,
+        backgroundColor: tokens.canvas,
         body: SafeArea(
           child: ListView(
             padding: const EdgeInsets.all(24),
@@ -62,7 +63,7 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 8),
               Text(
                 tr(context, (l) => l.signInSubtitle, 'Sign in to your boba diary.'),
-                style: const TextStyle(color: AppColors.chocolate),
+                style: TextStyle(color: tokens.muted),
               ),
               const SizedBox(height: 28),
               TextField(

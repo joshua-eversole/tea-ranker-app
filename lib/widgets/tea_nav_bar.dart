@@ -69,15 +69,18 @@ class _TeaNavTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? Colors.white : AppColors.chocolate;
+    final tokens = TeaThemeTokens.of(context);
+    final color = selected ? tokens.onAccent : tokens.muted;
     final pill = selected
         ? FittedBox(
             fit: BoxFit.scaleDown,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              decoration: const BoxDecoration(
-                color: AppColors.boba,
-                borderRadius: BorderRadius.all(Radius.circular(AppRadii.chip)),
+              decoration: BoxDecoration(
+                color: tokens.accent,
+                borderRadius: const BorderRadius.all(
+                  Radius.circular(AppRadii.chip),
+                ),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -87,11 +90,11 @@ class _TeaNavTab extends StatelessWidget {
                   Text(
                     label,
                     maxLines: 1,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Nunito',
                       fontWeight: FontWeight.w600,
                       fontSize: 13,
-                      color: Colors.white,
+                      color: tokens.onAccent,
                       height: 1,
                     ),
                   ),

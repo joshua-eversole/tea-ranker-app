@@ -30,10 +30,11 @@ class TasteStatsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = TeaThemeTokens.of(context);
     final highest = data.highestRatedShop;
     final highestType = data.highestRatedType;
     return Card(
-      color: AppSurfaces.cardTint,
+      color: tokens.cardTint,
       child: Padding(
         padding: kTasteCardPadding,
         child: Column(
@@ -89,7 +90,7 @@ class TasteStatsCard extends StatelessWidget {
                   shopLogoUrl: shopLogoUrl,
                 ),
                 style: TextButton.styleFrom(
-                  foregroundColor: AppColors.chocolate,
+                  foregroundColor: tokens.muted,
                   minimumSize: const Size(AppLayout.minTap, AppLayout.minTap),
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   visualDensity: VisualDensity.compact,
@@ -102,11 +103,11 @@ class TasteStatsCard extends StatelessWidget {
                     (l) => l.openTasteDetailsHint,
                     kOpenTasteDetailsHint,
                   ),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     decoration: TextDecoration.underline,
-                    decorationColor: AppColors.chocolate,
+                    decorationColor: tokens.muted,
                   ),
                 ),
               ),

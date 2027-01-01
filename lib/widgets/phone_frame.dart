@@ -18,8 +18,9 @@ class PhoneFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     final viewport = MediaQuery.sizeOf(context).width;
     final maxWidth = framedContentWidth(viewport);
+    final tokens = TeaThemeTokens.of(context);
     return ColoredBox(
-      color: AppColors.cream,
+      color: tokens.canvas,
       child: Center(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: maxWidth),

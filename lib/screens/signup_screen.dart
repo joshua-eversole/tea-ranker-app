@@ -77,9 +77,10 @@ class _SignupScreenState extends State<SignupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = TeaThemeTokens.of(context);
     return PhoneFrame(
       child: Scaffold(
-        backgroundColor: AppColors.cream,
+        backgroundColor: tokens.canvas,
         body: SafeArea(
           child: ListView(
             padding: const EdgeInsets.all(24),
@@ -95,7 +96,7 @@ class _SignupScreenState extends State<SignupScreen> {
                   (l) => l.signupHint,
                   'Email confirmation is on — you’ll need to confirm before login.',
                 ),
-                style: const TextStyle(color: AppColors.chocolate),
+                style: TextStyle(color: tokens.muted),
               ),
               const SizedBox(height: 28),
               TextField(
@@ -127,7 +128,7 @@ class _SignupScreenState extends State<SignupScreen> {
               ],
               if (_notice != null) ...[
                 const SizedBox(height: 12),
-                Text(_notice!, style: const TextStyle(color: AppColors.boba)),
+                Text(_notice!, style: TextStyle(color: tokens.ink)),
               ],
               const SizedBox(height: 24),
               FilledButton(

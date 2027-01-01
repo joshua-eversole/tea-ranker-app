@@ -24,11 +24,20 @@ class GradeWashSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = TeaThemeTokens.of(context);
+    final m = mark;
+    final rawWash = wash ?? gradeWash(m);
+    final sourceHue = wash ?? (m == null ? null : colorsForMark(m).$1);
+    final adaptedColor = tokens.adaptWash(rawWash, sourceHue: sourceHue);
+    final side = tokens.mood == TeaThemeMood.honeyOolong || tokens.isDark
+        ? BorderSide(color: tokens.borderColor, width: tokens.borderWidth)
+        : BorderSide.none;
     final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(AppRadii.card),
+      borderRadius: BorderRadius.circular(tokens.cardRadius),
+      side: side,
     );
     return Material(
-      color: wash ?? gradeWash(mark),
+      color: adaptedColor,
       elevation: 0,
       shadowColor: Colors.transparent,
       shape: shape,

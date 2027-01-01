@@ -10,13 +10,14 @@ import '../l10n/chrome.dart';
 import '../theme/tokens.dart';
 import '../theme/topping_colors.dart';
 import '../widgets/app_language_control.dart';
+import '../widgets/appearance_settings_card.dart';
 import '../widgets/percent_slider.dart';
 import '../widgets/taste_stats_card.dart';
 import '../widgets/topping_chip.dart';
 import '../widgets/topping_color_picker.dart';
 
 /// Hardcoded display; bump `v. 0.{n}` on every new release PR.
-const kAppDisplayVersion = 'v. 0.39';
+const kAppDisplayVersion = 'v. 0.40';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key, required this.repo});
@@ -29,6 +30,8 @@ class ProfileScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: repo,
       builder: (context, _) {
+        final tokens = TeaThemeTokens.of(context);
+        final appearance = AppearanceScope.maybeOf(context);
         final username = repo.account?.username ?? '—';
         final data = repo.profile;
         return SafeArea(
@@ -57,7 +60,7 @@ class ProfileScreen extends StatelessWidget {
                     children: [
                       Text(
                         tr(context, (l) => l.username, 'Username'),
-                        style: const TextStyle(color: AppColors.chocolate),
+                        style: TextStyle(color: tokens.muted),
                       ),
                       const SizedBox(height: 4),
                       Text(
@@ -70,7 +73,7 @@ class ProfileScreen extends StatelessWidget {
                       const SizedBox(height: 16),
                       Text(
                         tr(context, (l) => l.email, 'Email'),
-                        style: const TextStyle(color: AppColors.chocolate),
+                        style: TextStyle(color: tokens.muted),
                       ),
                       const SizedBox(height: 4),
                       Text(email),
@@ -89,6 +92,20 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ),
               ),
+              if (appearance != null) ...[
+                const SizedBox(height: 24),
+                Text(
+                  tr(context, (l) => l.appearanceTitle, 'Appearance'),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 8),
+                AppearanceSettingsCard(
+                  mood: appearance.mood,
+                  showChipColors: appearance.showChipColors,
+                  onMoodChanged: appearance.setMood,
+                  onShowChipColorsChanged: appearance.setShowChipColors,
+                ),
+              ],
               if (data != null) ...[
                 const SizedBox(height: 24),
                 Text(
@@ -142,8 +159,8 @@ class ProfileScreen extends StatelessWidget {
               Center(
                 child: Text(
                   tr(context, (l) => l.appFooter, 'Tea Ranker · PWA'),
-                  style: const TextStyle(
-                    color: AppColors.chocolate,
+                  style: TextStyle(
+                    color: tokens.muted,
                     fontSize: 12,
                   ),
                 ),
@@ -161,10 +178,14 @@ class ProfileVersionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = TeaThemeTokens.of(context);
+    final color = tokens.mood == TeaThemeMood.milkTea
+        ? AppColors.chocolate.withValues(alpha: 0.7)
+        : tokens.muted.withValues(alpha: 0.75);
     return Text(
       kAppDisplayVersion,
       style: TextStyle(
-        color: AppColors.chocolate.withValues(alpha: 0.7),
+        color: color,
         fontSize: 12,
         fontWeight: FontWeight.w500,
         height: 1,
@@ -232,7 +253,7 @@ class _FavoriteDrinkFieldState extends State<_FavoriteDrinkField> {
       children: [
         Text(
           tr(context, (l) => l.favoriteDrink, kFavoriteDrinkLabel),
-          style: const TextStyle(color: AppColors.chocolate),
+          style: TextStyle(color: TeaThemeTokens.of(context).muted),
         ),
         const SizedBox(height: 8),
         TextField(
@@ -323,7 +344,7 @@ class _DefaultSlidersState extends State<_DefaultSliders> {
                 (l) => l.drinkDefaultsHint,
                 'New logs start at these sugar and ice levels.',
               ),
-              style: const TextStyle(color: AppColors.chocolate),
+              style: TextStyle(color: TeaThemeTokens.of(context).muted),
             ),
             PercentGradientSlider(
               label: tr(context, (l) => l.defaultSugar, 'Default sugar'),
@@ -399,7 +420,7 @@ class _ToppingColorSettings extends StatelessWidget {
                 (l) => l.toppingColorsHint,
                 'Tap a chip to change its background. The same fill shows on the logger and visit cards.',
               ),
-              style: const TextStyle(color: AppColors.chocolate),
+              style: TextStyle(color: TeaThemeTokens.of(context).muted),
             ),
             const SizedBox(height: 12),
             if (toppings.isEmpty)
@@ -418,6 +439,7 @@ class _ToppingColorSettings extends StatelessWidget {
                   for (final t in toppings)
                     ToppingChip.fromRow(
                       t,
+                      forceColor: true,
                       onTap: isOtherToppingName(t.name)
                           ? null
                           : () => _edit(context, t),
@@ -482,7 +504,7 @@ class _TeaTypeColorSettings extends StatelessWidget {
                 (l) => l.teaTypeColorsHint,
                 'Matcha, Hojicha, Pu’er, White, Jasmine, Tieguanyin, and extras. Tap a chip to change its fill. Black, Green, and Oolong stay the pastel tile colors.',
               ),
-              style: const TextStyle(color: AppColors.chocolate),
+              style: TextStyle(color: TeaThemeTokens.of(context).muted),
             ),
             const SizedBox(height: 12),
             if (types.isEmpty)
@@ -503,6 +525,7 @@ class _TeaTypeColorSettings extends StatelessWidget {
                       label: t.name,
                       colorHex: effectiveTeaTypeColorHex(t),
                       intensity: t.colorIntensity,
+                      forceColor: true,
                       onTap: () => _edit(context, t),
                     ),
                 ],

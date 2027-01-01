@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -612,4 +611,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openHangoutFailed => 'Couldn’t open that hangout.';
+
+  @override
+  String get appearanceTitle => 'Appearance';
+
+  @override
+  String get teaThemeLabel => 'Tea theme';
+
+  @override
+  String get themeMilkTea => 'Milk Tea';
+
+  @override
+  String get themeWhiteTea => 'White Tea';
+
+  @override
+  String get themeHoneyOolong => 'Honey Oolong';
+
+  @override
+  String get themeMatcha => 'Matcha';
+
+  @override
+  String get themeRoastedPuer => 'Roasted Pu’er';
+
+  @override
+  String get showChipColorsTitle => 'Tea & topping colors';
+
+  @override
+  String get showChipColorsSubtitle =>
+      'Show custom colors on tea types and toppings, or switch off for calm theme-matched chips.';
 }

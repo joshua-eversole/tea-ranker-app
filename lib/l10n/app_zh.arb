@@ -182,5 +182,14 @@
   "sendRequestFailed": "無法送出邀請。請在 SQL 編輯器貼上 supabase/friendships_status_and_rls.sql。",
   "acceptInviteFailed": "無法接受該邀請。",
   "declineInviteFailed": "無法拒絕該邀請。",
-  "openHangoutFailed": "無法開啟該揪團。"
+  "openHangoutFailed": "無法開啟該揪團。",
+  "appearanceTitle": "外觀",
+  "teaThemeLabel": "茶飲主題",
+  "themeMilkTea": "奶茶",
+  "themeWhiteTea": "白茶",
+  "themeHoneyOolong": "蜜香烏龍",
+  "themeMatcha": "抹茶",
+  "themeRoastedPuer": "熟普洱",
+  "showChipColorsTitle": "茶種與配料顏色",
+  "showChipColorsSubtitle": "在茶種與配料標籤顯示自訂顏色，關閉則使用柔和主題色。"
 }

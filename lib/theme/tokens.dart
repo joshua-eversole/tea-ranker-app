@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import 'tea_theme.dart';
+
+export 'tea_theme.dart';
+
 abstract final class AppColors {
   static const cream = Color(0xFFFAF3E0);
   static const chocolate = Color(0xFF8D6E63);
@@ -23,6 +27,7 @@ abstract final class AppColors {
   static const gradeDPlus = Color(0xFFE53935);
   static const gradeD = Color(0xFFC62828);
   static const gradeDMinus = Color(0xFF8E0000);
+
   /// Darker than D−; white letter still reads on cream.
   static const gradeF = Color(0xFF4A0000);
 }
@@ -57,108 +62,158 @@ abstract final class AppLayout {
   static const minTap = 44.0;
 }
 
-ThemeData buildTeaTheme() {
+ThemeData buildTeaTheme({TeaThemeMood mood = TeaThemeMood.milkTea}) {
   const family = 'Nunito';
+  final t = TeaThemeTokens.forMood(mood);
   final base = ThemeData(
     useMaterial3: true,
+    brightness: t.brightness,
     colorScheme: ColorScheme.fromSeed(
-      seedColor: AppColors.seed,
-      brightness: Brightness.light,
-      primary: AppColors.boba,
-      onPrimary: Colors.white,
-      surface: AppColors.cream,
-      onSurface: AppColors.boba,
+      seedColor: t.accent,
+      brightness: t.brightness,
+      primary: t.accent,
+      onPrimary: t.onAccent,
+      secondary: t.muted,
+      surface: t.surface,
+      onSurface: t.ink,
+      surfaceContainerLowest: t.surface,
+      surfaceContainerLow: t.surface,
+      surfaceContainer: t.surfaceAlt,
+      surfaceContainerHigh: t.accentSoft,
+      outlineVariant: t.borderColor,
     ),
-    scaffoldBackgroundColor: AppColors.cream,
+    scaffoldBackgroundColor: t.canvas,
+    extensions: <ThemeExtension<dynamic>>[t],
   );
   return base.copyWith(
     textTheme: base.textTheme
         .apply(
           fontFamily: family,
-          bodyColor: AppColors.boba,
-          displayColor: AppColors.boba,
+          bodyColor: t.ink,
+          displayColor: t.ink,
         )
         .copyWith(
-          titleLarge: const TextStyle(
+          titleLarge: TextStyle(
             fontFamily: family,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w800,
             fontSize: 22,
-            color: AppColors.boba,
+            color: t.ink,
           ),
-          titleMedium: const TextStyle(
+          titleMedium: TextStyle(
             fontFamily: family,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
             fontSize: 18,
-            color: AppColors.boba,
+            color: t.ink,
           ),
-          bodyLarge: const TextStyle(
+          bodyLarge: TextStyle(
             fontFamily: family,
             fontWeight: FontWeight.w400,
             fontSize: 16,
-            color: AppColors.boba,
+            color: t.ink,
           ),
-          bodyMedium: const TextStyle(
+          bodyMedium: TextStyle(
             fontFamily: family,
             fontWeight: FontWeight.w400,
             fontSize: 14,
-            color: AppColors.boba,
+            color: t.ink,
           ),
-          labelLarge: const TextStyle(
+          labelLarge: TextStyle(
             fontFamily: family,
             fontWeight: FontWeight.w600,
             fontSize: 14,
-            color: AppColors.boba,
+            color: t.ink,
           ),
         ),
-    appBarTheme: const AppBarTheme(
-      backgroundColor: AppColors.cream,
-      foregroundColor: AppColors.boba,
+    appBarTheme: AppBarTheme(
+      backgroundColor: t.canvas,
+      foregroundColor: t.ink,
       elevation: 0,
+      scrolledUnderElevation: 0,
       centerTitle: false,
       titleTextStyle: TextStyle(
         fontFamily: family,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w700,
         fontSize: 20,
-        color: AppColors.boba,
+        color: t.ink,
       ),
     ),
     cardTheme: CardThemeData(
-      color: AppSurfaces.card,
-      elevation: 2,
-      shadowColor: AppColors.boba.withValues(alpha: 0.18),
+      color: t.surface,
+      elevation: t.cardElevation,
+      shadowColor: t.shadowColor,
+      surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadii.card),
-        side: const BorderSide(color: AppColors.seed, width: 1),
+        borderRadius: BorderRadius.circular(t.cardRadius),
+        side: BorderSide(color: t.borderColor, width: t.borderWidth),
       ),
       margin: EdgeInsets.zero,
     ),
-    chipTheme: ChipThemeData(
-      backgroundColor: AppColors.seed,
-      selectedColor: AppColors.boba,
-      labelStyle: const TextStyle(
-        fontFamily: family,
-        fontWeight: FontWeight.w400,
-        color: AppColors.boba,
+    dialogTheme: DialogThemeData(
+      backgroundColor: t.surface,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(t.cardRadius),
+        side: BorderSide(color: t.borderColor, width: t.borderWidth),
       ),
-      secondaryLabelStyle: const TextStyle(
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: t.surface,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(t.cardRadius),
+        ),
+      ),
+    ),
+    dividerTheme: DividerThemeData(color: t.borderColor, thickness: 1),
+    chipTheme: ChipThemeData(
+      backgroundColor: t.surfaceAlt,
+      selectedColor: t.accent,
+      labelStyle: TextStyle(
+        fontFamily: family,
+        fontWeight: FontWeight.w500,
+        color: t.ink,
+      ),
+      secondaryLabelStyle: TextStyle(
         fontFamily: family,
         fontWeight: FontWeight.w600,
-        color: Colors.white,
+        color: t.onAccent,
       ),
       shape: const StadiumBorder(),
+      side: BorderSide(color: t.borderColor),
     ),
     sliderTheme: SliderThemeData(
-      activeTrackColor: AppColors.boba,
-      thumbColor: AppColors.boba,
-      inactiveTrackColor: AppColors.seed,
-      overlayColor: AppColors.boba.withValues(alpha: 0.12),
+      activeTrackColor: t.accent,
+      thumbColor: t.accent,
+      inactiveTrackColor: t.surfaceAlt,
+      overlayColor: t.accent.withValues(alpha: 0.14),
+    ),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) return t.onAccent;
+        return t.muted;
+      }),
+      trackColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) return t.accent;
+        return t.surfaceAlt;
+      }),
+      trackOutlineColor: WidgetStateProperty.all(t.borderColor),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: AppColors.boba,
-        foregroundColor: Colors.white,
+        backgroundColor: t.accent,
+        foregroundColor: t.onAccent,
         minimumSize: const Size(AppLayout.minTap, AppLayout.minTap),
         shape: const StadiumBorder(),
+        textStyle: const TextStyle(
+          fontFamily: family,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: t.accent,
         textStyle: const TextStyle(
           fontFamily: family,
           fontWeight: FontWeight.w600,
@@ -167,23 +222,30 @@ ThemeData buildTeaTheme() {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: AppColors.cream,
-      labelStyle: const TextStyle(
-        color: AppColors.chocolate,
-        fontFamily: family,
-      ),
+      fillColor: t.surfaceAlt,
+      hintStyle: TextStyle(color: t.muted, fontFamily: family),
+      labelStyle: TextStyle(color: t.muted, fontFamily: family),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: AppColors.seed),
+        borderSide: BorderSide(color: t.borderColor),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: AppColors.seed),
+        borderSide: BorderSide(color: t.borderColor),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: AppColors.boba, width: 1.5),
+        borderSide: BorderSide(color: t.accent, width: 1.5),
       ),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      backgroundColor: t.ink,
+      contentTextStyle: TextStyle(
+        fontFamily: family,
+        color: t.surface,
+      ),
+      behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
     ),
   );
 }

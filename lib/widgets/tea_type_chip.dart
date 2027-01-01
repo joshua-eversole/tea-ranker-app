@@ -73,15 +73,25 @@ class _PrimaryTypeTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fill = teaTypeTileFill(type);
+    final tokens = TeaThemeTokens.of(context);
+    final showColors = AppearanceScope.showChipColorsOf(context);
+    final fill = showColors
+        ? teaTypeTileFill(type)
+        : (selected ? tokens.accent : tokens.surfaceAlt);
+    final labelColor = showColors
+        ? toppingLabelColor(fill)
+        : (selected ? tokens.onAccent : tokens.ink);
+    final leafColor = showColors
+        ? teaTypeLeafWash(type)
+        : (selected ? tokens.onAccent.withValues(alpha: 0.85) : tokens.muted);
     return WashChoiceTile(
       label: type.name,
       selected: selected,
       fill: fill,
-      labelColor: toppingLabelColor(fill),
+      labelColor: labelColor,
       onTap: onTap,
       icon: TwoTeaLeavesIcon(
-        color: teaTypeLeafWash(type),
+        color: leafColor,
         pearlColor: fill,
         size: 36,
       ),
@@ -155,7 +165,7 @@ class TeaTypeVisitLine extends StatelessWidget {
       padding: const EdgeInsets.only(top: 4),
       child: Text(
         line,
-        style: const TextStyle(color: AppColors.chocolate, fontSize: 13),
+        style: TextStyle(color: TeaThemeTokens.of(context).muted, fontSize: 13),
       ),
     );
   }

@@ -34,6 +34,7 @@ class _AddDrinkSlotState extends State<AddDrinkSlot> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = TeaThemeTokens.of(context);
     final watching = widget.state == AddSlotState.watching;
     final pressed = widget.state == AddSlotState.pressed || _pressing;
     final scale = watching
@@ -41,7 +42,7 @@ class _AddDrinkSlotState extends State<AddDrinkSlot> {
         : pressed
             ? 1.12
             : 1.0;
-    final fill = watching ? AppColors.bobaWatching : AppColors.boba;
+    final fill = watching ? tokens.accentActive : tokens.accent;
 
     return Semantics(
       button: true,
@@ -60,13 +61,13 @@ class _AddDrinkSlotState extends State<AddDrinkSlot> {
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.boba.withValues(alpha: 0.28),
+                  color: tokens.shadowColor.withValues(alpha: 0.32),
                   blurRadius: 10,
                   offset: const Offset(0, 3),
                 ),
               ],
             ),
-            child: const Icon(Icons.add, color: Colors.white, size: 32),
+            child: Icon(Icons.add, color: tokens.onAccent, size: 32),
           ),
         ),
       ),
