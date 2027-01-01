@@ -4,6 +4,7 @@ import '../data/models.dart';
 import '../data/toppings_layout.dart';
 import '../l10n/chrome.dart';
 import '../theme/tokens.dart';
+import 'horizontal_scroll_cue.dart';
 import 'new_catalog_dialogs.dart';
 import 'topping_chip.dart';
 
@@ -72,23 +73,19 @@ class _LoggerToppingsPickerState extends State<LoggerToppingsPicker> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (popular.isNotEmpty)
-          SizedBox(
-            height: AppLayout.minTap,
-            child: SingleChildScrollView(
-              key: const ValueKey('logger-default-toppings-row'),
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  for (var i = 0; i < popular.length; i++) ...[
-                    if (i > 0) const SizedBox(width: kLoggerChipSpacing),
-                    ToppingChip.fromRow(
-                      popular[i],
-                      selected: widget.selectedIds.contains(popular[i].id),
-                      onTap: () => widget.onToggle(popular[i]),
-                    ),
-                  ],
+          HorizontalScrollCue(
+            scrollKey: const ValueKey('logger-default-toppings-row'),
+            child: Row(
+              children: [
+                for (var i = 0; i < popular.length; i++) ...[
+                  if (i > 0) const SizedBox(width: kLoggerChipSpacing),
+                  ToppingChip.fromRow(
+                    popular[i],
+                    selected: widget.selectedIds.contains(popular[i].id),
+                    onTap: () => widget.onToggle(popular[i]),
+                  ),
                 ],
-              ),
+              ],
             ),
           ),
         Padding(

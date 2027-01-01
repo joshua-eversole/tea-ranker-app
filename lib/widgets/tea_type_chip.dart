@@ -6,6 +6,7 @@ import '../data/tea_types.dart';
 import '../l10n/chrome.dart';
 import '../theme/tokens.dart';
 import '../theme/topping_colors.dart';
+import 'horizontal_scroll_cue.dart';
 import 'milk_fruit_icons.dart';
 import 'topping_chip.dart';
 import 'wash_choice_tile.dart';
@@ -117,31 +118,28 @@ class TeaTypeSecondaryScroller extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (types.isEmpty && onAddNew == null) return const SizedBox.shrink();
-    return SizedBox(
-      height: AppLayout.minTap,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            for (var i = 0; i < types.length; i++) ...[
-              if (i > 0) const SizedBox(width: 8),
-              ToppingChip(
-                label: types[i].name,
-                colorHex: effectiveTeaTypeColorHex(types[i]),
-                intensity: types[i].colorIntensity,
-                selected: selectedId == types[i].id,
-                onTap: () => onToggle(types[i]),
-              ),
-            ],
-            if (onAddNew != null) ...[
-              if (types.isNotEmpty) const SizedBox(width: 8),
-              ToppingChip.addNew(
-                onTap: onAddNew,
-                label: tr(context, (l) => l.addNew, 'Add new +'),
-              ),
-            ],
+    return HorizontalScrollCue(
+      scrollKey: const ValueKey('logger-secondary-tea-types-row'),
+      child: Row(
+        children: [
+          for (var i = 0; i < types.length; i++) ...[
+            if (i > 0) const SizedBox(width: 8),
+            ToppingChip(
+              label: types[i].name,
+              colorHex: effectiveTeaTypeColorHex(types[i]),
+              intensity: types[i].colorIntensity,
+              selected: selectedId == types[i].id,
+              onTap: () => onToggle(types[i]),
+            ),
           ],
-        ),
+          if (onAddNew != null) ...[
+            if (types.isNotEmpty) const SizedBox(width: 8),
+            ToppingChip.addNew(
+              onTap: onAddNew,
+              label: tr(context, (l) => l.addNew, 'Add new +'),
+            ),
+          ],
+        ],
       ),
     );
   }
