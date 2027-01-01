@@ -26,7 +26,7 @@ ToppingRow topping(
   );
 }
 
-DrinkEntryRow drinkWith(List<ToppingRow> toppings) {
+DrinkEntryRow drinkWith(List<ToppingRow> toppings, {DateTime? at}) {
   return DrinkEntryRow(
     id: 'd-${toppings.map((t) => t.id).join()}',
     userId: 'u1',
@@ -39,7 +39,7 @@ DrinkEntryRow drinkWith(List<ToppingRow> toppings) {
     grade: 4,
     overallGrade: 'A',
     notes: null,
-    loggedAt: DateTime(2026, 12, 8, 12),
+    loggedAt: at ?? DateTime(2026, 12, 8, 12),
     toppings: toppings,
   );
 }
@@ -59,31 +59,35 @@ void main() {
     topping('11', 'Tea Jelly'),
   ];
 
-  test('popular constants are the six seeds plus Other', () {
-    expect(loggerPopularToppingNames.take(6), newUserToppingSeeds);
-    expect(loggerPopularToppingNames.last, kOtherToppingName);
+  test('default top-row constants are the five core toppings without Other', () {
+    expect(newUserToppingSeeds, [
+      'Boba',
+      'Grass Jelly',
+      'Coconut Jelly',
+      'Cheese Foam',
+      'Aloe',
+    ]);
+    expect(loggerPopularToppingNames, newUserToppingSeeds);
+    expect(loggerPopularToppingNames, isNot(contains(kOtherToppingName)));
   });
 
-  test('Joshua popular chips are only Boba until Other exists', () {
+  test('popularToppingsPresent returns only the five defaults in order', () {
     final present = popularToppingsPresent(joshua);
     expect(present.map((t) => t.name), ['Boba']);
   });
 
-  test('Other appears in popular after it exists; missing five stay out', () {
+  test('Other moves below the divider with extras', () {
     final catalog = [
       ...joshua,
       topping('12', 'Other', userAdded: false, hex: kOtherToppingHex),
     ];
-    expect(popularToppingsPresent(catalog).map((t) => t.name), [
-      'Boba',
-      'Other',
-    ]);
+    expect(popularToppingsPresent(catalog).map((t) => t.name), ['Boba']);
     expect(
       extraToppingsRanked(
         catalog: catalog,
         joinCounts: const {},
       ).map((t) => t.name),
-      isNot(contains('Pudding')),
+      contains('Other'),
     );
   });
 
@@ -102,15 +106,33 @@ void main() {
     );
   });
 
-  test('extras rank by join count then name', () {
+  test('extras rank by most recently used first, then join count, then name', () {
     final coffee = joshua[4];
     final agar = joshua[0];
     final almond = joshua[1];
     final ranked = extraToppingsRanked(
       catalog: [agar, almond, coffee],
-      joinCounts: {coffee.id: 3, agar.id: 3, almond.id: 1},
+      lastUsedAt: {
+        almond.id: DateTime(2026, 12, 10, 15),
+        coffee.id: DateTime(2026, 12, 9, 12),
+      },
+      joinCounts: {coffee.id: 5, agar.id: 3, almond.id: 1},
     );
-    expect(ranked.map((t) => t.name), ['Agar Jelly', 'Coffee', 'Almond Jelly']);
+    expect(ranked.map((t) => t.name), ['Almond Jelly', 'Coffee', 'Agar Jelly']);
+  });
+
+  test('toppingLastUsedAt records the latest loggedAt per topping', () {
+    final boba = joshua[3];
+    final coffee = joshua[4];
+    final early = DateTime(2026, 12, 1, 10);
+    final late = DateTime(2026, 12, 9, 18);
+    expect(
+      toppingLastUsedAt([
+        drinkWith([boba, coffee], at: early),
+        drinkWith([boba], at: late),
+      ]),
+      {boba.id: late, coffee.id: early},
+    );
   });
 
   test('join counts tally drink_toppings uses', () {
@@ -158,12 +180,16 @@ void main() {
     expect(pack.visible.length, lessThan(12));
   });
 
-  testWidgets('Joshua logger shows Boba + Other popular, extras, Add new', (
+  testWidgets('Default toppings render on one single horizontal row above Divider; Other below', (
     tester,
   ) async {
     final catalog = [
       ...joshua,
-      topping('12', 'Other', userAdded: false, hex: kOtherToppingHex),
+      topping('12', 'Grass Jelly'),
+      topping('13', 'Coconut Jelly'),
+      topping('14', 'Cheese Foam'),
+      topping('15', 'Aloe'),
+      topping('16', 'Other', userAdded: false, hex: kOtherToppingHex),
     ];
     await tester.pumpWidget(
       MaterialApp(
@@ -174,6 +200,7 @@ void main() {
             child: LoggerToppingsPicker(
               catalog: catalog,
               selectedIds: const {},
+              lastUsedAt: {'16': DateTime(2026, 12, 12)},
               joinCounts: const {},
               onToggle: (_) {},
               onAddNew: () {},
@@ -183,16 +210,20 @@ void main() {
       ),
     );
 
+    expect(find.byKey(const ValueKey('logger-default-toppings-row')), findsOneWidget);
     expect(find.text('Boba'), findsOneWidget);
+    expect(find.text('Grass Jelly'), findsOneWidget);
+    expect(find.text('Coconut Jelly'), findsOneWidget);
+    expect(find.text('Cheese Foam'), findsOneWidget);
+    expect(find.text('Aloe'), findsOneWidget);
     expect(find.text('Other'), findsOneWidget);
-    expect(find.text('Pudding'), findsNothing);
-    expect(find.text('Grass Jelly'), findsNothing);
-    expect(find.text('Aloe'), findsNothing);
-    expect(find.text('Red Bean'), findsNothing);
-    expect(find.text('Cheese Foam'), findsNothing);
-    expect(find.text('Agar Jelly'), findsOneWidget);
     expect(find.text(kAddNewChipLabel), findsOneWidget);
     expect(find.byType(Divider), findsOneWidget);
+
+    final dividerY = tester.getCenter(find.byType(Divider)).dy;
+    expect(tester.getCenter(find.text('Boba')).dy, lessThan(dividerY));
+    expect(tester.getCenter(find.text('Grass Jelly')).dy, lessThan(dividerY));
+    expect(tester.getCenter(find.text('Other')).dy, greaterThan(dividerY));
   });
 
   testWidgets('tapping Other selects it; Show more expands extras', (
@@ -222,6 +253,7 @@ void main() {
                     child: LoggerToppingsPicker(
                       catalog: [joshua[3], other, ...extras],
                       selectedIds: selected,
+                      lastUsedAt: {'12': DateTime(2026, 12, 12)},
                       joinCounts: const {},
                       onToggle: (t) => setState(() {
                         if (selected.contains(t.id)) {

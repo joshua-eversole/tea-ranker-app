@@ -38,13 +38,15 @@ class LoggerToppingsPicker extends StatefulWidget {
     super.key,
     required this.catalog,
     required this.selectedIds,
-    required this.joinCounts,
+    this.lastUsedAt = const {},
+    this.joinCounts = const {},
     required this.onToggle,
     required this.onAddNew,
   });
 
   final List<ToppingRow> catalog;
   final Set<String> selectedIds;
+  final Map<String, DateTime> lastUsedAt;
   final Map<String, int> joinCounts;
   final ValueChanged<ToppingRow> onToggle;
   final VoidCallback onAddNew;
@@ -61,6 +63,7 @@ class _LoggerToppingsPickerState extends State<LoggerToppingsPicker> {
     final popular = popularToppingsPresent(widget.catalog);
     final extras = extraToppingsRanked(
       catalog: widget.catalog,
+      lastUsedAt: widget.lastUsedAt,
       joinCounts: widget.joinCounts,
     );
 
@@ -68,18 +71,26 @@ class _LoggerToppingsPickerState extends State<LoggerToppingsPicker> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Wrap(
-          spacing: kLoggerChipSpacing,
-          runSpacing: kLoggerChipSpacing,
-          children: [
-            for (final topping in popular)
-              ToppingChip.fromRow(
-                topping,
-                selected: widget.selectedIds.contains(topping.id),
-                onTap: () => widget.onToggle(topping),
+        if (popular.isNotEmpty)
+          SizedBox(
+            height: AppLayout.minTap,
+            child: SingleChildScrollView(
+              key: const ValueKey('logger-default-toppings-row'),
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (var i = 0; i < popular.length; i++) ...[
+                    if (i > 0) const SizedBox(width: kLoggerChipSpacing),
+                    ToppingChip.fromRow(
+                      popular[i],
+                      selected: widget.selectedIds.contains(popular[i].id),
+                      onTap: () => widget.onToggle(popular[i]),
+                    ),
+                  ],
+                ],
               ),
-          ],
-        ),
+            ),
+          ),
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 10),
           child: Divider(

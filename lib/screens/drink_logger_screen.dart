@@ -827,6 +827,10 @@ class _DrinkLoggerScreenState extends State<DrinkLoggerScreen> {
                     child: LoggerToppingsPicker(
                       catalog: _catalog,
                       selectedIds: _selected,
+                      lastUsedAt: toppingLastUsedAt(
+                        widget.repo.profile?.entries ??
+                            const <DrinkEntryRow>[],
+                      ),
                       joinCounts: toppingJoinCounts(
                         widget.repo.profile?.entries ??
                             const <DrinkEntryRow>[],

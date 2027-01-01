@@ -44,6 +44,7 @@ const namedToppingColorHex = <String, String>{
   'agar jelly': '#E8F5E9',
   'ayou jelly': '#F0F4C3',
   'boba': '#3E2723',
+  'coconut jelly': '#EFEBE0',
   'coffee': '#A1887F',
   'honeycomb coffee mochi': '#FFD54F',
   'pear chunks': '#E6EE9C',

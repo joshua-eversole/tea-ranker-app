@@ -34,20 +34,46 @@ void main() {
   });
 
   group('toppingsToInsertForUser', () {
-    test('empty catalog gets the six seeds plus Other', () {
+    test('empty catalog gets the five defaults plus Other', () {
       expect(toppingsToInsertForUser(const []), [
         ...newUserToppingSeeds,
         kOtherToppingName,
       ]);
     });
 
-    test('Joshua gets only Other — not the missing five seeds', () {
-      expect(toppingsToInsertForUser(joshuaToppings), [kOtherToppingName]);
+    test('Joshua gets the four missing defaults plus Other without duplicating Boba', () {
+      expect(toppingsToInsertForUser(joshuaToppings), [
+        'Grass Jelly',
+        'Coconut Jelly',
+        'Cheese Foam',
+        'Aloe',
+        kOtherToppingName,
+      ]);
     });
 
-    test('does not duplicate Other', () {
-      expect(toppingsToInsertForUser([...joshuaToppings, 'Other']), isEmpty);
-      expect(toppingsToInsertForUser(['other']), isEmpty);
+    test('does not duplicate existing defaults or Other', () {
+      expect(
+        toppingsToInsertForUser([
+          ...joshuaToppings,
+          'Grass Jelly',
+          'Coconut Jelly',
+          'Cheese Foam',
+          'Aloe',
+          'Other',
+        ]),
+        isEmpty,
+      );
+      expect(
+        toppingsToInsertForUser([
+          'boba',
+          'grass jelly',
+          'coconut jelly',
+          'cheese foam',
+          'aloe',
+          'other',
+        ]),
+        isEmpty,
+      );
     });
   });
 
