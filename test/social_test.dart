@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tea_ranker/data/hangouts.dart';
 import 'package:tea_ranker/data/models.dart';
 import 'package:tea_ranker/data/social.dart';
 import 'package:tea_ranker/grading/grade.dart';
@@ -314,4 +315,52 @@ void main() {
       expect(row.copyWith(clearFavoriteDrink: true).favoriteDrink, isNull);
     },
   );
+
+  testWidgets('HangoutInviteTile shows sender monogram avatar, shop, and actions',
+      (tester) async {
+    var accepted = false;
+    var declined = false;
+    final invite = HangoutInvite(
+      companion: const DrinkCompanionRow(
+        drinkEntryId: 'd1',
+        friendUserId: 'me',
+        inviteStatus: CompanionInviteStatus.pending,
+      ),
+      senderId: 'you',
+      senderUsername: 'Mika Chen',
+      shopName: '50 Lan',
+      localDay: DateTime(2026, 12, 31),
+      shop: const ShopRow(
+        id: 's1',
+        name: '50 Lan',
+        nameZh: '五十嵐',
+        userId: 'you',
+        isUserAdded: true,
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTeaTheme(mood: TeaThemeMood.roastedPuer),
+        home: Scaffold(
+          body: HangoutInviteTile(
+            invite: invite,
+            busy: false,
+            onAccept: () => accepted = true,
+            onDecline: () => declined = true,
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(CircleAvatar), findsOneWidget);
+    expect(find.text('MC'), findsOneWidget);
+    expect(find.text('Mika Chen'), findsOneWidget);
+    expect(find.text('50 Lan / 五十嵐'), findsOneWidget);
+
+    await tester.tap(find.text('Accept'));
+    expect(accepted, isTrue);
+    await tester.tap(find.text('Decline'));
+    expect(declined, isTrue);
+  });
 }
