@@ -182,7 +182,7 @@ class _FriendTasteScreenState extends State<FriendTasteScreen> {
             shopLogoUrl: (shop) =>
                 widget.repo.publicLogoUrl(widget.repo.brandFor(shop)),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 18),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 2),
             child: Text(
@@ -196,7 +196,7 @@ class _FriendTasteScreenState extends State<FriendTasteScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           if (recent.isEmpty)
             Card(
               child: Padding(
@@ -214,7 +214,7 @@ class _FriendTasteScreenState extends State<FriendTasteScreen> {
           else
             for (final drink in recent) ...[
               FriendDrinkCard(drink: drink),
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
             ],
         ],
       ),
@@ -234,53 +234,57 @@ class FriendDrinkCard extends StatelessWidget {
     return GradeWashSurface(
       mark: drink.letter?.letter,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             if (drink.letter != null)
-              GradeCircle(mark: letter, size: AppLayout.historyGradeSize)
+              GradeCircle(mark: letter, size: 38)
             else
-              const GradeOrDash(band: null, size: AppLayout.historyGradeSize),
-            const SizedBox(width: 14),
+              const GradeOrDash(band: null, size: 38),
+            const SizedBox(width: 11),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     drink.teaName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
-                      fontSize: 16,
+                      fontSize: 14.5,
                       color: tokens.ink,
+                      height: 1.2,
                     ),
                   ),
-                  TeaTypeVisitLine(drink: drink),
                   if (drink.shop != null) ...[
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 2),
                     Row(
                       children: [
                         Icon(
                           Icons.storefront_outlined,
-                          size: 13,
+                          size: 12,
                           color: tokens.muted,
                         ),
-                        const SizedBox(width: 5),
+                        const SizedBox(width: 4),
                         Expanded(
                           child: ShopNameText(
                             shop: drink.shop!,
                             nameStyle: TextStyle(
                               color: tokens.muted,
-                              fontSize: 13,
+                              fontSize: 12,
                               fontWeight: FontWeight.w600,
+                              height: 1.2,
                             ),
                           ),
                         ),
                       ],
                     ),
                   ],
-                  const SizedBox(height: 8),
-                  DrinkVisitFacts(drink: drink),
+                  TeaTypeVisitLine(drink: drink),
+                  const SizedBox(height: 4),
+                  DrinkVisitFacts(drink: drink, compact: true),
                   if (drink.companions.isNotEmpty)
                     WithCompanionsLine(
                       companions: drink.companions,
@@ -289,10 +293,10 @@ class FriendDrinkCard extends StatelessWidget {
                       ),
                     ),
                   if (drink.toppings.isNotEmpty) ...[
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 5),
                     Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
+                      spacing: 5,
+                      runSpacing: 4,
                       children: [
                         for (final t in drink.toppings)
                           ToppingChip.fromRow(t, compact: true),
