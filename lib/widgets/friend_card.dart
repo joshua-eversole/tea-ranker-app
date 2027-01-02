@@ -49,20 +49,27 @@ class FriendCard extends StatelessWidget {
         onTap: onTap,
         customBorder: shape,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
+          padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
           child: Row(
             children: [
-              CircleAvatar(
-                radius: 24,
-                backgroundColor: avatarFill,
-                child: Text(
-                  initials,
-                  style: TextStyle(
-                    fontFamily: 'Nunito',
-                    fontWeight: FontWeight.w800,
-                    fontSize: initials.length > 1 ? 16 : 18,
-                    color: friendInitialsColor(avatarFill),
-                    height: 1,
+              Container(
+                padding: const EdgeInsets.all(2.5),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: tokens.surface.withValues(alpha: 0.85),
+                ),
+                child: CircleAvatar(
+                  radius: 23,
+                  backgroundColor: avatarFill,
+                  child: Text(
+                    initials,
+                    style: TextStyle(
+                      fontFamily: 'Nunito',
+                      fontWeight: FontWeight.w800,
+                      fontSize: initials.length > 1 ? 15 : 17,
+                      color: friendInitialsColor(avatarFill),
+                      height: 1,
+                    ),
                   ),
                 ),
               ),
@@ -71,42 +78,87 @@ class FriendCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      displayName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 18,
-                        color: tokens.ink,
-                      ),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            displayName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 17,
+                              color: tokens.ink,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      drinksLoggedChrome(context, drinkCount),
-                      style: TextStyle(
-                        color: tokens.muted,
-                        fontSize: 14,
+                    const SizedBox(height: 5),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: tokens.surface.withValues(
+                          alpha: tokens.isDark ? 0.65 : 0.78,
+                        ),
+                        borderRadius: BorderRadius.circular(AppRadii.chip),
+                        border: Border.all(color: tokens.borderColor),
+                      ),
+                      child: Text(
+                        drinksLoggedChrome(context, drinkCount),
+                        style: TextStyle(
+                          color: tokens.ink,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                     if (favorite != null) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        favoriteDrinkLineChrome(context, favorite),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: tokens.muted,
-                          fontSize: 14,
-                        ),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.local_cafe_rounded,
+                            size: 13,
+                            color: tokens.muted,
+                          ),
+                          const SizedBox(width: 5),
+                          Expanded(
+                            child: Text(
+                              favoriteDrinkLineChrome(context, favorite),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: tokens.muted,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ],
                 ),
               ),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: tokens.muted,
+              const SizedBox(width: 8),
+              Container(
+                width: 30,
+                height: 30,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: tokens.surface.withValues(
+                    alpha: tokens.isDark ? 0.45 : 0.65,
+                  ),
+                ),
+                child: Icon(
+                  Icons.chevron_right_rounded,
+                  size: 20,
+                  color: tokens.muted,
+                ),
               ),
             ],
           ),

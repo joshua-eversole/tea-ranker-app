@@ -5,6 +5,7 @@ import '../data/models.dart';
 import '../data/social.dart';
 import '../data/tea_repository.dart';
 import '../l10n/chrome.dart';
+import '../theme/friend_wash.dart';
 import '../theme/tokens.dart';
 import '../widgets/drink_visit_facts.dart';
 import '../widgets/grade_circle.dart';
@@ -85,66 +86,136 @@ class _FriendTasteScreenState extends State<FriendTasteScreen> {
             : _username,
       );
     }
+    final tokens = TeaThemeTokens.of(context);
     final data = _data!;
     final recent = lastDrinks(data.entries);
+    final displayName = _username.isEmpty
+        ? tr(context, (l) => l.friendFallback, kFriendFallback)
+        : _username;
+    final hue = friendHueFor(widget.userId, displayName);
+    final avatarFill = tokens.adaptAvatarWash(
+      friendAvatarWash(widget.userId, displayName),
+      sourceHue: hue,
+    );
+    final initials = usernameInitials(displayName);
+
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(8, 8, 24, 32),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         children: [
           Row(
             children: [
-              IconButton(
-                tooltip: tr(context, (l) => l.back, kBackTooltip),
-                onPressed: () => context.go('/social'),
-                icon: const Icon(Icons.arrow_back_rounded),
+              Material(
+                color: tokens.surfaceAlt,
+                shape: const CircleBorder(),
+                clipBehavior: Clip.antiAlias,
+                child: IconButton(
+                  tooltip: tr(context, (l) => l.back, kBackTooltip),
+                  onPressed: () => context.go('/social'),
+                  icon: Icon(
+                    Icons.arrow_back_rounded,
+                    color: tokens.ink,
+                    size: 20,
+                  ),
+                  constraints: const BoxConstraints(
+                    minWidth: 40,
+                    minHeight: 40,
+                  ),
+                ),
               ),
-              Expanded(
+              const SizedBox(width: 12),
+              CircleAvatar(
+                radius: 20,
+                backgroundColor: avatarFill,
                 child: Text(
-                  _username.isEmpty
-                      ? tr(context, (l) => l.friendFallback, kFriendFallback)
-                      : _username,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleLarge,
+                  initials,
+                  style: TextStyle(
+                    fontFamily: 'Nunito',
+                    fontWeight: FontWeight.w800,
+                    fontSize: initials.length > 1 ? 14 : 16,
+                    color: friendInitialsColor(avatarFill),
+                    height: 1,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      displayName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    Text(
+                      drinksLoggedChrome(context, data.entries.length),
+                      style: TextStyle(
+                        color: tokens.muted,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
+          const SizedBox(height: 22),
           Padding(
-            padding: const EdgeInsets.only(left: 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 12),
-                Text(
-                  tr(context, (l) => l.tasteProfile, kFriendTasteTitle),
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 8),
-                TasteStatsCard(
-                  data: data,
-                  shopLogoUrl: (shop) =>
-                      widget.repo.publicLogoUrl(widget.repo.brandFor(shop)),
-                ),
-                const SizedBox(height: 28),
-                Text(
-                  tr(context, (l) => l.lastDrinks, kFriendLastDrinksTitle),
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 8),
-                if (recent.isEmpty)
-                  Text(
-                    tr(context, (l) => l.noDrinksYetShort, kFriendNoDrinksCopy),
-                    style: const TextStyle(color: AppColors.chocolate),
-                  )
-                else
-                  for (final drink in recent) ...[
-                    FriendDrinkCard(drink: drink),
-                    const SizedBox(height: 12),
-                  ],
-              ],
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: Text(
+              tr(context, (l) => l.tasteProfile, kFriendTasteTitle)
+                  .toUpperCase(),
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.9,
+                color: tokens.muted,
+              ),
             ),
           ),
+          const SizedBox(height: 10),
+          TasteStatsCard(
+            data: data,
+            shopLogoUrl: (shop) =>
+                widget.repo.publicLogoUrl(widget.repo.brandFor(shop)),
+          ),
+          const SizedBox(height: 24),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: Text(
+              tr(context, (l) => l.lastDrinks, kFriendLastDrinksTitle)
+                  .toUpperCase(),
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.9,
+                color: tokens.muted,
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          if (recent.isEmpty)
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 22,
+                ),
+                child: Text(
+                  tr(context, (l) => l.noDrinksYetShort, kFriendNoDrinksCopy),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: tokens.muted),
+                ),
+              ),
+            )
+          else
+            for (final drink in recent) ...[
+              FriendDrinkCard(drink: drink),
+              const SizedBox(height: 12),
+            ],
         ],
       ),
     );
@@ -158,6 +229,7 @@ class FriendDrinkCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = TeaThemeTokens.of(context);
     final letter = drink.letter?.letter ?? '—';
     return GradeWashSurface(
       mark: drink.letter?.letter,
@@ -170,24 +242,41 @@ class FriendDrinkCard extends StatelessWidget {
               GradeCircle(mark: letter, size: AppLayout.historyGradeSize)
             else
               const GradeOrDash(band: null, size: AppLayout.historyGradeSize),
-            const SizedBox(width: 12),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     drink.teaName,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 16,
+                      color: tokens.ink,
+                    ),
                   ),
                   TeaTypeVisitLine(drink: drink),
                   if (drink.shop != null) ...[
                     const SizedBox(height: 4),
-                    ShopNameText(
-                      shop: drink.shop!,
-                      nameStyle: const TextStyle(
-                        color: AppColors.chocolate,
-                        fontSize: 13,
-                      ),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.storefront_outlined,
+                          size: 13,
+                          color: tokens.muted,
+                        ),
+                        const SizedBox(width: 5),
+                        Expanded(
+                          child: ShopNameText(
+                            shop: drink.shop!,
+                            nameStyle: TextStyle(
+                              color: tokens.muted,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                   const SizedBox(height: 8),
@@ -229,16 +318,16 @@ class _FriendSkeleton extends StatelessWidget {
     return SafeArea(
       child: TeaSkeleton(
         child: ListView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(20),
           children: [
             Text(username, style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 12),
             Text(
               tr(context, (l) => l.loadingTheirLog, kFriendLoadingCopy),
-              style: const TextStyle(
-                fontSize: 16,
+              style: TextStyle(
+                fontSize: 15,
                 fontWeight: FontWeight.w600,
-                color: AppColors.chocolate,
+                color: TeaThemeTokens.of(context).muted,
               ),
             ),
             const SizedBox(height: 20),

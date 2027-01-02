@@ -65,6 +65,7 @@ class _FriendHangoutDrinkScreenState extends State<FriendHangoutDrinkScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = TeaThemeTokens.of(context);
     if (_error != null) {
       return HomeLoadError(
         onRetry: _load,
@@ -79,7 +80,7 @@ class _FriendHangoutDrinkScreenState extends State<FriendHangoutDrinkScreen> {
       return SafeArea(
         child: TeaSkeleton(
           child: ListView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(20),
             children: [
               Text(
                 tr(
@@ -87,10 +88,10 @@ class _FriendHangoutDrinkScreenState extends State<FriendHangoutDrinkScreen> {
                   (l) => l.loadingTheirDrink,
                   kHangoutDrinkLoadingCopy,
                 ),
-                style: const TextStyle(
-                  fontSize: 16,
+                style: TextStyle(
+                  fontSize: 15,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.chocolate,
+                  color: tokens.muted,
                 ),
               ),
               const SizedBox(height: 20),
@@ -102,21 +103,35 @@ class _FriendHangoutDrinkScreenState extends State<FriendHangoutDrinkScreen> {
     }
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(8, 8, 24, 32),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         children: [
           Row(
             children: [
-              IconButton(
-                tooltip: tr(context, (l) => l.back, kBackTooltip),
-                onPressed: () {
-                  if (context.canPop()) {
-                    context.pop();
-                  } else {
-                    context.go('/social/friends/${widget.userId}');
-                  }
-                },
-                icon: const Icon(Icons.arrow_back_rounded),
+              Material(
+                color: tokens.surfaceAlt,
+                shape: const CircleBorder(),
+                clipBehavior: Clip.antiAlias,
+                child: IconButton(
+                  tooltip: tr(context, (l) => l.back, kBackTooltip),
+                  onPressed: () {
+                    if (context.canPop()) {
+                      context.pop();
+                    } else {
+                      context.go('/social/friends/${widget.userId}');
+                    }
+                  },
+                  icon: Icon(
+                    Icons.arrow_back_rounded,
+                    color: tokens.ink,
+                    size: 20,
+                  ),
+                  constraints: const BoxConstraints(
+                    minWidth: 40,
+                    minHeight: 40,
+                  ),
+                ),
               ),
+              const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   _drink!.shop == null
@@ -129,10 +144,8 @@ class _FriendHangoutDrinkScreenState extends State<FriendHangoutDrinkScreen> {
               ),
             ],
           ),
-          Padding(
-            padding: const EdgeInsets.only(left: 16, top: 12),
-            child: FriendDrinkCard(drink: _drink!),
-          ),
+          const SizedBox(height: 16),
+          FriendDrinkCard(drink: _drink!),
         ],
       ),
     );

@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 import '../data/hangouts.dart';
 import '../data/social.dart';
 import '../data/tea_repository.dart';
+import '../grading/grade.dart';
 import '../l10n/chrome.dart';
+import '../theme/friend_wash.dart';
 import '../theme/tokens.dart';
 import '../widgets/friend_card.dart';
 import '../widgets/tea_skeleton.dart';
@@ -219,7 +221,9 @@ class _SocialScreenState extends State<SocialScreen> {
         break;
     }
 
+    final tokens = TeaThemeTokens.of(context);
     final me = widget.repo.userId ?? '';
+    final needle = _search.text.trim();
     final matches = searchDirectory(
       me: me,
       needle: _search.text,
@@ -231,103 +235,279 @@ class _SocialScreenState extends State<SocialScreen> {
       rows: _friendships,
       directory: _byId,
     );
+    final hasAnyInvites = invites.isNotEmpty || _hangouts.isNotEmpty;
 
     return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
+      child: RefreshIndicator(
+        onRefresh: _reloadQuiet,
+        color: tokens.accent,
+        backgroundColor: tokens.surface,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+          children: [
+            // Header
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Text(
+                    tr(context, (l) => l.socialTitle, kSocialTitle),
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ),
+                if (friends.isNotEmpty)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 11,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: tokens.accentSoft,
+                      borderRadius: BorderRadius.circular(AppRadii.chip),
+                      border: Border.all(color: tokens.borderColor),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.groups_rounded,
+                          size: 15,
+                          color: tokens.ink,
+                        ),
+                        const SizedBox(width: 5),
+                        Text(
+                          '${friends.length}',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                            color: tokens.ink,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 14),
+
+            // Pill Search Bar
+            TextField(
+              controller: _search,
+              textInputAction: TextInputAction.search,
+              autocorrect: false,
+              decoration: InputDecoration(
+                hintText: tr(
+                  context,
+                  (l) => l.searchUsernames,
+                  kSocialSearchHint,
+                ),
+                filled: true,
+                fillColor: tokens.surface,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                prefixIcon: Icon(
+                  Icons.search_rounded,
+                  size: 20,
+                  color: tokens.muted,
+                ),
+                suffixIcon: needle.isEmpty
+                    ? null
+                    : IconButton(
+                        onPressed: () {
+                          _search.clear();
+                          setState(() {});
+                        },
+                        icon: Icon(
+                          Icons.close_rounded,
+                          size: 18,
+                          color: tokens.muted,
+                        ),
+                      ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppRadii.chip),
+                  borderSide: BorderSide(color: tokens.borderColor),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppRadii.chip),
+                  borderSide: BorderSide(color: tokens.borderColor),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppRadii.chip),
+                  borderSide: BorderSide(color: tokens.accent, width: 1.5),
+                ),
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+
+            if (needle.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              _SearchResults(
+                needle: _search.text,
+                matches: matches,
+                me: me,
+                friendships: _friendships,
+                busyId: _busyId,
+                onSend: _send,
+              ),
+            ],
+
+            if (hasAnyInvites) ...[
+              const SizedBox(height: 22),
+              if (invites.isNotEmpty) ...[
+                _SectionEyebrow(
+                  title: tr(context, (l) => l.invitations, kInvitationsTitle),
+                  count: invites.length,
+                ),
+                const SizedBox(height: 10),
+                for (final invite in invites) ...[
+                  _InviteTile(
+                    requesterId: invite.userId,
+                    username:
+                        _byId[invite.userId]?.username ??
+                        tr(context, (l) => l.someone, kSomeoneLabel),
+                    busy: _busyId == invite.userId,
+                    onAccept: () =>
+                        _respond(invite.userId, FriendshipStatus.accepted),
+                    onDecline: () =>
+                        _respond(invite.userId, FriendshipStatus.declined),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+              ],
+              if (_hangouts.isNotEmpty) ...[
+                if (invites.isNotEmpty) const SizedBox(height: 10),
+                _SectionEyebrow(
+                  title: tr(
+                    context,
+                    (l) => l.hangoutInvitations,
+                    kHangoutInvitationsTitle,
+                  ),
+                  count: _hangouts.length,
+                ),
+                const SizedBox(height: 10),
+                for (final hangout in _hangouts) ...[
+                  HangoutInviteTile(
+                    invite: hangout,
+                    busy: _busyId == 'h-${hangout.companion.drinkEntryId}',
+                    onAccept: () => _respondHangout(hangout, true),
+                    onDecline: () => _respondHangout(hangout, false),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+              ],
+            ],
+
+            const SizedBox(height: 22),
+            _SectionEyebrow(
+              title: tr(context, (l) => l.friendsTitle, kFriendsTitle),
+              count: friends.isEmpty ? null : friends.length,
+            ),
+            const SizedBox(height: 10),
+            if (friends.isEmpty)
+              _EmptySocialCard(
+                icon: Icons.groups_rounded,
+                message: tr(context, (l) => l.noFriends, kNoFriendsCopy),
+              )
+            else
+              for (final friend in friends) ...[
+                FriendCard(
+                  friend: friend,
+                  drinkCount: _drinkCounts[friend.id] ?? 0,
+                  onTap: () => context.push('/social/friends/${friend.id}'),
+                ),
+                const SizedBox(height: 12),
+              ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SectionEyebrow extends StatelessWidget {
+  const _SectionEyebrow({required this.title, this.count});
+
+  final String title;
+  final int? count;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = TeaThemeTokens.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: Row(
         children: [
           Text(
-            tr(context, (l) => l.socialTitle, kSocialTitle),
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _search,
-            textInputAction: TextInputAction.search,
-            autocorrect: false,
-            decoration: InputDecoration(
-              hintText: tr(
-                context,
-                (l) => l.searchUsernames,
-                kSocialSearchHint,
-              ),
-              prefixIcon: const Icon(Icons.search_rounded),
+            title.toUpperCase(),
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.9,
+              color: tokens.muted,
             ),
-            onChanged: (_) => setState(() {}),
           ),
-          const SizedBox(height: 12),
-          _SearchResults(
-            needle: _search.text,
-            matches: matches,
-            me: me,
-            friendships: _friendships,
-            busyId: _busyId,
-            onSend: _send,
-          ),
-          const SizedBox(height: 28),
-          Text(
-            tr(context, (l) => l.invitations, kInvitationsTitle),
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: 8),
-          if (invites.isEmpty && _hangouts.isEmpty)
-            Text(
-              tr(context, (l) => l.noInvitations, kNoInvitationsCopy),
-              style: TextStyle(color: TeaThemeTokens.of(context).muted),
-            )
-          else ...[
-            for (final invite in invites)
-              _InviteTile(
-                username:
-                    _byId[invite.userId]?.username ??
-                    tr(context, (l) => l.someone, kSomeoneLabel),
-                busy: _busyId == invite.userId,
-                onAccept: () =>
-                    _respond(invite.userId, FriendshipStatus.accepted),
-                onDecline: () =>
-                    _respond(invite.userId, FriendshipStatus.declined),
+          if (count != null) ...[
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(
+                color: tokens.accentSoft,
+                borderRadius: BorderRadius.circular(AppRadii.chip),
               ),
-            if (_hangouts.isNotEmpty) ...[
-              const SizedBox(height: 16),
-              Text(
-                tr(
-                  context,
-                  (l) => l.hangoutInvitations,
-                  kHangoutInvitationsTitle,
+              child: Text(
+                '$count',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  color: tokens.ink,
                 ),
-                style: Theme.of(context).textTheme.titleMedium,
               ),
-              const SizedBox(height: 8),
-              for (final hangout in _hangouts)
-                HangoutInviteTile(
-                  invite: hangout,
-                  busy: _busyId == 'h-${hangout.companion.drinkEntryId}',
-                  onAccept: () => _respondHangout(hangout, true),
-                  onDecline: () => _respondHangout(hangout, false),
-                ),
-            ],
+            ),
           ],
-          const SizedBox(height: 28),
-          Text(
-            tr(context, (l) => l.friendsTitle, kFriendsTitle),
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: 8),
-          if (friends.isEmpty)
-            Text(
-              tr(context, (l) => l.noFriends, kNoFriendsCopy),
-              style: TextStyle(color: TeaThemeTokens.of(context).muted),
-            )
-          else
-            for (final friend in friends) ...[
-              FriendCard(
-                friend: friend,
-                drinkCount: _drinkCounts[friend.id] ?? 0,
-                onTap: () => context.push('/social/friends/${friend.id}'),
-              ),
-              const SizedBox(height: 12),
-            ],
         ],
+      ),
+    );
+  }
+}
+
+class _EmptySocialCard extends StatelessWidget {
+  const _EmptySocialCard({required this.icon, required this.message});
+
+  final IconData icon;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = TeaThemeTokens.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+        child: Column(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: tokens.accentSoft,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, size: 24, color: tokens.ink),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: tokens.muted,
+                fontSize: 14,
+                height: 1.4,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -352,33 +532,46 @@ class _SearchResults extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = TeaThemeTokens.of(context).muted;
-    if (needle.trim().isEmpty) {
-      return Text(
-        tr(context, (l) => l.searchIdle, kSocialSearchIdle),
-        style: TextStyle(color: muted),
-      );
-    }
+    final tokens = TeaThemeTokens.of(context);
+    if (needle.trim().isEmpty) return const SizedBox.shrink();
     if (matches.isEmpty) {
-      return Text(
-        tr(context, (l) => l.searchEmpty, kSocialSearchEmpty),
-        style: TextStyle(color: muted),
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            children: [
+              Icon(Icons.person_search_rounded, size: 20, color: tokens.muted),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  tr(context, (l) => l.searchEmpty, kSocialSearchEmpty),
+                  style: TextStyle(color: tokens.muted),
+                ),
+              ),
+            ],
+          ),
+        ),
       );
     }
-    return Column(
-      children: [
-        for (final person in matches)
-          _SearchTile(
-            person: person,
-            relation: friendRelation(
-              me: me,
-              other: person.id,
-              rows: friendships,
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          for (var i = 0; i < matches.length; i++) ...[
+            if (i > 0) Divider(height: 1, color: tokens.borderColor),
+            _SearchTile(
+              person: matches[i],
+              relation: friendRelation(
+                me: me,
+                other: matches[i].id,
+                rows: friendships,
+              ),
+              busy: busyId == matches[i].id,
+              onSend: () => onSend(matches[i].id),
             ),
-            busy: busyId == person.id,
-            onSend: () => onSend(person.id),
-          ),
-      ],
+          ],
+        ],
+      ),
     );
   }
 }
@@ -398,41 +591,100 @@ class _SearchTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = TeaThemeTokens.of(context).muted;
+    final tokens = TeaThemeTokens.of(context);
+    final hue = friendHueFor(person.id, person.username);
+    final avatarFill = tokens.adaptAvatarWash(
+      friendAvatarWash(person.id, person.username),
+      sourceHue: hue,
+    );
+    final initials = usernameInitials(person.username);
     final canSend = canSendFriendRequest(relation) && !busy;
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      minVerticalPadding: 8,
-      title: Text(
-        person.username,
-        style: const TextStyle(fontWeight: FontWeight.w600),
-      ),
-      trailing: switch (relation) {
-        FriendRelation.accepted => Text(
-          tr(context, (l) => l.alreadyFriends, kAlreadyFriendsLabel),
-          style: TextStyle(color: muted),
+
+    Widget statusPill(String label) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(
+          color: tokens.surfaceAlt,
+          borderRadius: BorderRadius.circular(AppRadii.chip),
+          border: Border.all(color: tokens.borderColor),
         ),
-        FriendRelation.outgoingPending => Text(
-          tr(context, (l) => l.requestSent, kFriendRequestSentLabel),
-          style: TextStyle(color: muted),
-        ),
-        FriendRelation.incomingPending => Text(
-          tr(context, (l) => l.invitedYou, kInvitedYouLabel),
-          style: TextStyle(color: muted),
-        ),
-        _ => TextButton(
-          onPressed: canSend ? onSend : null,
-          child: Text(
-            busy
-                ? tr(context, (l) => l.sendingRequest, kSendingRequestLabel)
-                : tr(
-                    context,
-                    (l) => l.sendFriendRequest,
-                    kSendFriendRequestLabel,
-                  ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: tokens.muted,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
           ),
         ),
-      },
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 18,
+            backgroundColor: avatarFill,
+            child: Text(
+              initials,
+              style: TextStyle(
+                fontFamily: 'Nunito',
+                fontWeight: FontWeight.w800,
+                fontSize: initials.length > 1 ? 12 : 14,
+                color: friendInitialsColor(avatarFill),
+                height: 1,
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              person.username,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 15,
+                color: tokens.ink,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          switch (relation) {
+            FriendRelation.accepted => statusPill(
+              tr(context, (l) => l.alreadyFriends, kAlreadyFriendsLabel),
+            ),
+            FriendRelation.outgoingPending => statusPill(
+              tr(context, (l) => l.requestSent, kFriendRequestSentLabel),
+            ),
+            FriendRelation.incomingPending => statusPill(
+              tr(context, (l) => l.invitedYou, kInvitedYouLabel),
+            ),
+            _ => FilledButton(
+              onPressed: canSend ? onSend : null,
+              style: FilledButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
+                minimumSize: const Size(0, 36),
+              ),
+              child: Text(
+                busy
+                    ? tr(context, (l) => l.sendingRequest, kSendingRequestLabel)
+                    : tr(
+                        context,
+                        (l) => l.sendFriendRequest,
+                        kSendFriendRequestLabel,
+                      ),
+                style: const TextStyle(fontSize: 13),
+              ),
+            ),
+          },
+        ],
+      ),
     );
   }
 }
@@ -453,42 +705,137 @@ class HangoutInviteTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = TeaThemeTokens.of(context);
     final date = MaterialLocalizations.of(
       context,
     ).formatMediumDate(invite.localDay);
     final shopLabel = invite.shopLine(appLanguageOf(context));
+    final senderName = invite.senderUsername.isEmpty
+        ? tr(context, (l) => l.someone, kSomeoneLabel)
+        : invite.senderUsername;
+    final hue = friendHueFor(invite.senderId, senderName);
+    final avatarFill = tokens.adaptAvatarWash(
+      friendAvatarWash(invite.senderId, senderName),
+      sourceHue: hue,
+    );
+    final initials = usernameInitials(senderName);
+    final ticketFill = tokens.adaptWash(
+      gradeWash('S'),
+      sourceHue: AppColors.gradeS,
+    );
+
     return Card(
+      color: ticketFill,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+        padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              invite.senderUsername.isEmpty
-                  ? tr(context, (l) => l.someone, kSomeoneLabel)
-                  : invite.senderUsername,
-              style: const TextStyle(fontWeight: FontWeight.w600),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CircleAvatar(
+                  radius: 20,
+                  backgroundColor: avatarFill,
+                  child: Text(
+                    initials,
+                    style: TextStyle(
+                      fontFamily: 'Nunito',
+                      fontWeight: FontWeight.w800,
+                      fontSize: initials.length > 1 ? 13 : 15,
+                      color: friendInitialsColor(avatarFill),
+                      height: 1,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        senderName,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 16,
+                          color: tokens.ink,
+                        ),
+                      ),
+                      if (shopLabel.isNotEmpty) ...[
+                        const SizedBox(height: 3),
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.storefront_outlined,
+                              size: 14,
+                              color: tokens.muted,
+                            ),
+                            const SizedBox(width: 5),
+                            Expanded(
+                              child: Text(
+                                shopLabel,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: tokens.ink,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: tokens.surface.withValues(
+                      alpha: tokens.isDark ? 0.65 : 0.85,
+                    ),
+                    borderRadius: BorderRadius.circular(AppRadii.chip),
+                    border: Border.all(color: tokens.borderColor),
+                  ),
+                  child: Text(
+                    date,
+                    style: TextStyle(
+                      color: tokens.muted,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
             ),
-            if (shopLabel.isNotEmpty)
-              Text(
-                shopLabel,
-                style: TextStyle(color: TeaThemeTokens.of(context).muted),
-              ),
-            Text(
-              date,
-              style: TextStyle(color: TeaThemeTokens.of(context).muted),
-            ),
+            const SizedBox(height: 12),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 TextButton(
                   onPressed: busy ? null : onDecline,
+                  style: TextButton.styleFrom(
+                    foregroundColor: tokens.muted,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                  ),
                   child: Text(
                     tr(context, (l) => l.decline, kDeclineInviteLabel),
                   ),
                 ),
+                const SizedBox(width: 8),
                 FilledButton(
                   onPressed: busy ? null : onAccept,
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(0, 38),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 8,
+                    ),
+                  ),
                   child: Text(tr(context, (l) => l.accept, kAcceptInviteLabel)),
                 ),
               ],
@@ -502,12 +849,14 @@ class HangoutInviteTile extends StatelessWidget {
 
 class _InviteTile extends StatelessWidget {
   const _InviteTile({
+    required this.requesterId,
     required this.username,
     required this.busy,
     required this.onAccept,
     required this.onDecline,
   });
 
+  final String requesterId;
   final String username;
   final bool busy;
   final VoidCallback onAccept;
@@ -515,23 +864,61 @@ class _InviteTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = TeaThemeTokens.of(context);
+    final hue = friendHueFor(requesterId, username);
+    final avatarFill = tokens.adaptAvatarWash(
+      friendAvatarWash(requesterId, username),
+      sourceHue: hue,
+    );
+    final initials = usernameInitials(username);
+
     return Card(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+        padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
         child: Row(
           children: [
+            CircleAvatar(
+              radius: 19,
+              backgroundColor: avatarFill,
+              child: Text(
+                initials,
+                style: TextStyle(
+                  fontFamily: 'Nunito',
+                  fontWeight: FontWeight.w800,
+                  fontSize: initials.length > 1 ? 13 : 15,
+                  color: friendInitialsColor(avatarFill),
+                  height: 1,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
             Expanded(
               child: Text(
                 username,
-                style: const TextStyle(fontWeight: FontWeight.w600),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 15,
+                  color: tokens.ink,
+                ),
               ),
             ),
             TextButton(
               onPressed: busy ? null : onDecline,
+              style: TextButton.styleFrom(
+                foregroundColor: tokens.muted,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+              ),
               child: Text(tr(context, (l) => l.decline, kDeclineInviteLabel)),
             ),
+            const SizedBox(width: 4),
             FilledButton(
               onPressed: busy ? null : onAccept,
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(0, 36),
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+              ),
               child: Text(tr(context, (l) => l.accept, kAcceptInviteLabel)),
             ),
           ],
@@ -549,7 +936,7 @@ class _SocialSkeleton extends StatelessWidget {
     return SafeArea(
       child: TeaSkeleton(
         child: ListView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(20),
           children: [
             Text(
               tr(context, (l) => l.socialTitle, kSocialTitle),
@@ -559,19 +946,19 @@ class _SocialSkeleton extends StatelessWidget {
             Text(
               tr(context, (l) => l.loadingFriends, kSocialLoadingCopy),
               style: TextStyle(
-                fontSize: 16,
+                fontSize: 15,
                 fontWeight: FontWeight.w600,
                 color: TeaThemeTokens.of(context).muted,
               ),
             ),
-            const SizedBox(height: 20),
-            const TeaBone(height: 48),
-            const SizedBox(height: 16),
-            const TeaBone(height: 20, width: 120),
+            const SizedBox(height: 18),
+            const TeaBone(height: 46),
+            const SizedBox(height: 22),
+            const TeaBone(height: 16, width: 96),
             const SizedBox(height: 12),
-            const TeaBone(height: 64),
+            const TeaBone(height: 78),
             const SizedBox(height: 12),
-            const TeaBone(height: 64),
+            const TeaBone(height: 78),
           ],
         ),
       ),
