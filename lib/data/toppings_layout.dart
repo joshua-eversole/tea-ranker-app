@@ -14,6 +14,20 @@ Map<String, int> toppingJoinCounts(Iterable<DrinkEntryRow> entries) {
   return counts;
 }
 
+/// Latest logged drink timestamp for each topping ID.
+Map<String, DateTime> toppingLastUsedAt(Iterable<DrinkEntryRow> entries) {
+  final latest = <String, DateTime>{};
+  for (final entry in entries) {
+    for (final topping in entry.toppings) {
+      final prev = latest[topping.id];
+      if (prev == null || entry.loggedAt.isAfter(prev)) {
+        latest[topping.id] = entry.loggedAt;
+      }
+    }
+  }
+  return latest;
+}
+
 /// Popular chips in constant order, only when the catalog has that name.
 List<ToppingRow> popularToppingsPresent(Iterable<ToppingRow> catalog) {
   final byName = <String, ToppingRow>{};
@@ -26,16 +40,26 @@ List<ToppingRow> popularToppingsPresent(Iterable<ToppingRow> catalog) {
   ];
 }
 
-/// Extras ranked by times added (join count), then name.
+/// Extras ranked by most recently used on a logged drink (most recent first),
+/// then join count, then name.
 List<ToppingRow> extraToppingsRanked({
   required Iterable<ToppingRow> catalog,
-  required Map<String, int> joinCounts,
+  Map<String, DateTime> lastUsedAt = const {},
+  Map<String, int> joinCounts = const {},
 }) {
   final extras = [
     for (final topping in catalog)
       if (isLoggerExtraTopping(topping)) topping,
   ];
   extras.sort((a, b) {
+    final aRecent = lastUsedAt[a.id];
+    final bRecent = lastUsedAt[b.id];
+    if (aRecent != null || bRecent != null) {
+      if (aRecent == null) return 1;
+      if (bRecent == null) return -1;
+      final byRecent = bRecent.compareTo(aRecent);
+      if (byRecent != 0) return byRecent;
+    }
     final byCount = (joinCounts[b.id] ?? 0).compareTo(joinCounts[a.id] ?? 0);
     if (byCount != 0) return byCount;
     return a.name.toLowerCase().compareTo(b.name.toLowerCase());

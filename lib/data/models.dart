@@ -540,20 +540,18 @@ const drinkBases = <String>[kDrinkTypeMilk, kDrinkTypeTea, kDrinkTypeFruit];
 
 const newUserToppingSeeds = <String>[
   'Boba',
-  'Pudding',
   'Grass Jelly',
-  'Aloe',
-  'Red Bean',
+  'Coconut Jelly',
   'Cheese Foam',
+  'Aloe',
 ];
 
-/// Grey catalog row in the popular wrap. Not a color-picker topping.
+/// Grey catalog row shown below the divider with extras. Not a color-picker topping.
 const kOtherToppingName = 'Other';
 
-/// Popular logger chips in display order (six seeds + Other). Code constants.
+/// Default single-row logger chips in display order (five core defaults).
 const loggerPopularToppingNames = <String>[
   ...newUserToppingSeeds,
-  kOtherToppingName,
 ];
 
 class ChainShopSeed {
@@ -601,22 +599,27 @@ bool isPopularToppingName(String name) {
   return loggerPopularToppingNames.any((p) => p.toLowerCase() == n);
 }
 
-/// Extra = not in the popular six + Other (Boba stays popular even if
-/// `is_user_added`). `is_user_added` extras and any other non-popular name.
+/// Extra = not in the five default top-row toppings (Boba stays default even if
+/// `is_user_added`). `Other` and user-added toppings live below the divider.
 bool isLoggerExtraTopping(ToppingRow topping) =>
     !isPopularToppingName(topping.name);
 
-/// Empty catalog → six seeds. Any catalog missing Other → also Other.
-/// Never inserts the six into Joshua’s existing names.
+/// Ensure all five default toppings + Other exist in the user's catalog
+/// without modifying or removing existing custom toppings.
 List<String> toppingsToInsertForUser(Iterable<String> existingNames) {
-  final existing = [
+  final existingLower = <String>{
     for (final name in existingNames)
-      if (name.trim().isNotEmpty) name.trim(),
-  ];
-  final out = <String>[if (existing.isEmpty) ...newUserToppingSeeds];
-  final hasOther =
-      existing.any(isOtherToppingName) || out.any(isOtherToppingName);
-  if (!hasOther) out.add(kOtherToppingName);
+      if (name.trim().isNotEmpty) name.trim().toLowerCase(),
+  };
+  final out = <String>[];
+  for (final seed in newUserToppingSeeds) {
+    if (!existingLower.contains(seed.toLowerCase())) {
+      out.add(seed);
+    }
+  }
+  if (!existingLower.contains(kOtherToppingName.toLowerCase())) {
+    out.add(kOtherToppingName);
+  }
   return out;
 }
 

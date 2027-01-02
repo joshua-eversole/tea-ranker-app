@@ -623,6 +623,24 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get showChipColorsSubtitle => '在茶種與配料標籤顯示自訂顏色，關閉則使用柔和主題色。';
+
+  @override
+  String get loggerSectionOrder => '飲料資訊';
+
+  @override
+  String get loggerSectionTeaBase => '茶種與基底';
+
+  @override
+  String get loggerSectionToppings => '配料';
+
+  @override
+  String get loggerSectionVerdict => '評分';
+
+  @override
+  String get optionalTag => '選填';
+
+  @override
+  String get today => '今天';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1244,4 +1262,22 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get showChipColorsSubtitle => '在茶種與配料標籤顯示自訂顏色，關閉則使用柔和主題色。';
+
+  @override
+  String get loggerSectionOrder => '飲料資訊';
+
+  @override
+  String get loggerSectionTeaBase => '茶種與基底';
+
+  @override
+  String get loggerSectionToppings => '配料';
+
+  @override
+  String get loggerSectionVerdict => '評分';
+
+  @override
+  String get optionalTag => '選填';
+
+  @override
+  String get today => '今天';
 }

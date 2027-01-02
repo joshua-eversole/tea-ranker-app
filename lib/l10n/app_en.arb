@@ -226,5 +226,11 @@
   "themeMatcha": "Matcha",
   "themeRoastedPuer": "Roasted Pu’er",
   "showChipColorsTitle": "Tea & topping colors",
-  "showChipColorsSubtitle": "Show custom colors on tea types and toppings, or switch off for calm theme-matched chips."
+  "showChipColorsSubtitle": "Show custom colors on tea types and toppings, or switch off for calm theme-matched chips.",
+  "loggerSectionOrder": "The order",
+  "loggerSectionTeaBase": "Tea & base",
+  "loggerSectionToppings": "Toppings",
+  "loggerSectionVerdict": "Verdict",
+  "optionalTag": "Optional",
+  "today": "Today"
 }

@@ -233,10 +233,7 @@ class TeaTypeNoteField extends StatelessWidget {
       decoration: InputDecoration(
         labelText: tr(context, (l) => l.note, kTeaTypeNoteLabel),
         hintText: tr(context, (l) => l.noteHint, kTeaTypeNoteHint),
-        border: InputBorder.none,
-        enabledBorder: InputBorder.none,
-        focusedBorder: InputBorder.none,
-        filled: false,
+        isDense: true,
       ),
     );
   }

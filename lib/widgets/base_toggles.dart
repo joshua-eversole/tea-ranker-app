@@ -50,32 +50,63 @@ class BaseToggles extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = TeaThemeTokens.of(context);
+    final showColors = AppearanceScope.showChipColorsOf(context);
+    final milkFill = !showColors
+        ? (milk ? tokens.accent : tokens.surfaceAlt)
+        : (tokens.isDark
+              ? Color.lerp(tokens.surfaceAlt, const Color(0xFFFFF8EE), 0.16)!
+              : kMilkToggleFill);
+    final fruitFill = !showColors
+        ? (fruit ? tokens.accent : tokens.surfaceAlt)
+        : (tokens.isDark
+              ? Color.lerp(tokens.surfaceAlt, const Color(0xFFC5E1A5), 0.22)!
+              : kFruitToggleFill);
+    final milkLabel = !showColors
+        ? (milk ? tokens.onAccent : tokens.ink)
+        : (tokens.isDark ? tokens.ink : AppColors.boba);
+    final fruitLabel = !showColors
+        ? (fruit ? tokens.onAccent : tokens.ink)
+        : (tokens.isDark ? tokens.ink : AppColors.boba);
+    final milkIcon = !showColors
+        ? (milk ? tokens.onAccent.withValues(alpha: 0.85) : tokens.muted)
+        : (tokens.isDark
+              ? const Color(0xFFEAD9C3)
+              : kMilkIconWash);
+    final fruitIcon = !showColors
+        ? (fruit ? tokens.onAccent.withValues(alpha: 0.85) : tokens.muted)
+        : (tokens.isDark
+              ? const Color(0xFFC5E1A5)
+              : kFruitIconWash);
+
     return Row(
       children: [
         Expanded(
           child: WashChoiceTile(
             label: tr(context, (l) => l.milk, kMilkToggleLabel),
             selected: milk,
-            fill: kMilkToggleFill,
+            fill: milkFill,
+            labelColor: milkLabel,
             onTap: () => onMilk(!milk),
             icon: MilkGlassIcon(
-              color: kMilkIconWash,
-              pearlColor: kMilkToggleFill,
-              size: 36,
+              color: milkIcon,
+              pearlColor: milkFill,
+              size: 40,
             ),
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: 10),
         Expanded(
           child: WashChoiceTile(
             label: tr(context, (l) => l.fruit, kFruitToggleLabel),
             selected: fruit,
-            fill: kFruitToggleFill,
+            fill: fruitFill,
+            labelColor: fruitLabel,
             onTap: () => onFruit(!fruit),
             icon: CitrusIcon(
-              color: kFruitIconWash,
-              pearlColor: kFruitToggleFill,
-              size: 36,
+              color: fruitIcon,
+              pearlColor: fruitFill,
+              size: 40,
             ),
           ),
         ),

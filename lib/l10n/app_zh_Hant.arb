@@ -191,5 +191,11 @@
   "themeMatcha": "抹茶",
   "themeRoastedPuer": "熟普洱",
   "showChipColorsTitle": "茶種與配料顏色",
-  "showChipColorsSubtitle": "在茶種與配料標籤顯示自訂顏色，關閉則使用柔和主題色。"
+  "showChipColorsSubtitle": "在茶種與配料標籤顯示自訂顏色，關閉則使用柔和主題色。",
+  "loggerSectionOrder": "飲料資訊",
+  "loggerSectionTeaBase": "茶種與基底",
+  "loggerSectionToppings": "配料",
+  "loggerSectionVerdict": "評分",
+  "optionalTag": "選填",
+  "today": "今天"
 }
