@@ -11,40 +11,48 @@ class WithCompanionsLine extends StatelessWidget {
     super.key,
     required this.companions,
     this.onTapLinked,
+    this.compact = false,
+    this.alignment = WrapAlignment.start,
   });
 
   final List<DrinkCompanionView> companions;
   final void Function(DrinkCompanionView companion)? onTapLinked;
+  final bool compact;
+  final WrapAlignment alignment;
 
   @override
   Widget build(BuildContext context) {
+    final tokens = TeaThemeTokens.of(context);
     final named = [
       for (final c in companions)
         if (c.username.trim().isNotEmpty) c,
     ];
     if (named.isEmpty) return const SizedBox.shrink();
+    final fontSize = compact ? 12.0 : 13.0;
     return Padding(
-      padding: const EdgeInsets.only(top: 8),
+      padding: EdgeInsets.only(top: compact ? 0 : 8),
       child: Wrap(
+        alignment: alignment,
         crossAxisAlignment: WrapCrossAlignment.center,
         spacing: 0,
-        runSpacing: 4,
+        runSpacing: compact ? 2 : 4,
         children: [
           Text(
             tr(context, (l) => l.withPrefix, 'With '),
-            style: const TextStyle(color: AppColors.chocolate, fontSize: 13),
+            style: TextStyle(color: tokens.muted, fontSize: fontSize),
           ),
           for (var i = 0; i < named.length; i++) ...[
             _Name(
               companion: named[i],
+              compact: compact,
               onTap: named[i].hasLinkedPeer
                   ? () => onTapLinked?.call(named[i])
                   : null,
             ),
             if (i != named.length - 1)
-              const Text(
+              Text(
                 ', ',
-                style: TextStyle(color: AppColors.chocolate, fontSize: 13),
+                style: TextStyle(color: tokens.muted, fontSize: fontSize),
               ),
           ],
         ],
@@ -54,18 +62,20 @@ class WithCompanionsLine extends StatelessWidget {
 }
 
 class _Name extends StatelessWidget {
-  const _Name({required this.companion, this.onTap});
+  const _Name({required this.companion, this.onTap, this.compact = false});
   final DrinkCompanionView companion;
   final VoidCallback? onTap;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
+    final tokens = TeaThemeTokens.of(context);
     final style = TextStyle(
-      color: onTap == null ? AppColors.chocolate : AppColors.boba,
-      fontSize: 13,
+      color: onTap == null ? tokens.muted : tokens.ink,
+      fontSize: compact ? 12 : 13,
       fontWeight: onTap == null ? FontWeight.w400 : FontWeight.w600,
       decoration: onTap == null ? null : TextDecoration.underline,
-      decorationColor: AppColors.boba,
+      decorationColor: tokens.ink,
     );
     if (onTap == null) {
       return Text(companion.username, style: style);
@@ -73,7 +83,7 @@ class _Name extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: AppLayout.minTap),
+        constraints: BoxConstraints(minHeight: compact ? 24 : AppLayout.minTap),
         child: Align(
           alignment: Alignment.centerLeft,
           widthFactor: 1,
@@ -90,13 +100,16 @@ Future<Set<String>?> showCompanionsSheet({
   required List<DirectoryProfile> friends,
   required Set<String> selected,
 }) {
+  final tokens = TeaThemeTokens.of(context);
   return showModalBottomSheet<Set<String>>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: AppColors.cream,
-    barrierColor: AppColors.boba.withValues(alpha: 0.35),
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.card)),
+    backgroundColor: tokens.surface,
+    barrierColor: tokens.ink.withValues(alpha: 0.35),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(tokens.cardRadius),
+      ),
     ),
     builder: (context) => _CompanionsSheet(friends: friends, initial: selected),
   );
@@ -133,7 +146,7 @@ class _CompanionsSheetState extends State<_CompanionsSheet> {
                 child: Text(
                   tr(context, (l) => l.noFriends, kNoFriendsCopy),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppColors.chocolate),
+                  style: TextStyle(color: TeaThemeTokens.of(context).muted),
                 ),
               )
             else

@@ -231,6 +231,8 @@ class FriendDrinkCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = TeaThemeTokens.of(context);
     final letter = drink.letter?.letter ?? '—';
+    final hasRightColumn =
+        drink.companions.isNotEmpty || drink.toppings.isNotEmpty;
     return GradeWashSurface(
       mark: drink.letter?.letter,
       child: Padding(
@@ -285,27 +287,43 @@ class FriendDrinkCard extends StatelessWidget {
                   TeaTypeVisitLine(drink: drink),
                   const SizedBox(height: 4),
                   DrinkVisitFacts(drink: drink, compact: true),
-                  if (drink.companions.isNotEmpty)
-                    WithCompanionsLine(
-                      companions: drink.companions,
-                      onTapLinked: (c) => context.push(
-                        '/social/friends/${c.userId}/drinks/${c.peerDrinkId}',
-                      ),
-                    ),
-                  if (drink.toppings.isNotEmpty) ...[
-                    const SizedBox(height: 5),
-                    Wrap(
-                      spacing: 5,
-                      runSpacing: 4,
-                      children: [
-                        for (final t in drink.toppings)
-                          ToppingChip.fromRow(t, compact: true),
-                      ],
-                    ),
-                  ],
                 ],
               ),
             ),
+            if (hasRightColumn) ...[
+              const SizedBox(width: 8),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 132),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    if (drink.companions.isNotEmpty)
+                      WithCompanionsLine(
+                        companions: drink.companions,
+                        compact: true,
+                        alignment: WrapAlignment.end,
+                        onTapLinked: (c) => context.push(
+                          '/social/friends/${c.userId}/drinks/${c.peerDrinkId}',
+                        ),
+                      ),
+                    if (drink.companions.isNotEmpty &&
+                        drink.toppings.isNotEmpty)
+                      const SizedBox(height: 4),
+                    if (drink.toppings.isNotEmpty)
+                      Wrap(
+                        alignment: WrapAlignment.end,
+                        spacing: 4,
+                        runSpacing: 4,
+                        children: [
+                          for (final t in drink.toppings)
+                            ToppingChip.fromRow(t, compact: true),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
+            ],
           ],
         ),
       ),
