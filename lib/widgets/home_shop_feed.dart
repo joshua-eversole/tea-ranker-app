@@ -95,8 +95,9 @@ class _FeedLayoutIcon extends StatelessWidget {
   }
 }
 
-/// Grid cell: framed wash card with ringed cover-cropped logo, visit count,
-/// and overall grade. No shop name.
+/// Grid cell: circular cover-cropped logo medallion with a compact grade circle
+/// perched half-off the upper-right edge and a small visit-count pill on the
+/// bottom-right. No shop name.
 class HomeShopGridTile extends StatelessWidget {
   const HomeShopGridTile({
     super.key,
@@ -104,12 +105,14 @@ class HomeShopGridTile extends StatelessWidget {
     required this.onTap,
     this.brand,
     this.logoUrl,
+    this.logoSize = kHomeGridLogoSize,
   });
 
   final ShopFeedItem item;
   final VoidCallback onTap;
   final ShopBrand? brand;
   final String? logoUrl;
+  final double logoSize;
 
   @override
   Widget build(BuildContext context) {
@@ -117,82 +120,105 @@ class HomeShopGridTile extends StatelessWidget {
     final rawWash =
         homeRowWash(brand: brand, gradeMark: item.band?.label) ??
         gradeWash(item.band?.label);
-    final adaptedWash = tokens.adaptWash(rawWash, sourceHue: rawWash);
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(tokens.cardRadius),
-      side: BorderSide(color: tokens.borderColor, width: tokens.borderWidth),
-    );
+    final gradeSize = (logoSize * 0.30).clamp(26.0, 32.0);
 
     return Material(
-      color: adaptedWash,
-      elevation: tokens.cardElevation,
-      shadowColor: tokens.shadowColor,
-      shape: shape,
-      clipBehavior: Clip.antiAlias,
+      color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        customBorder: shape,
+        customBorder: const CircleBorder(),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(10, 14, 10, 12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(3),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: tokens.surface.withValues(alpha: 0.88),
-                  boxShadow: [
-                    BoxShadow(
-                      color: tokens.shadowColor,
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
+          padding: const EdgeInsets.fromLTRB(6, 6, 8, 8),
+          child: Center(
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                // Circular Logo Medallion
+                Container(
+                  padding: const EdgeInsets.all(3),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: tokens.surface,
+                    border: Border.all(
+                      color: tokens.borderColor,
+                      width: tokens.borderWidth,
                     ),
-                  ],
-                ),
-                child: ShopLogoCircle(
-                  size: kHomeGridLogoSize,
-                  band: item.band,
-                  brand: brand,
-                  logoUrl: logoUrl,
-                  showBobaIcon: true,
-                  fill: homeLogoCircleFill(item.band?.label),
-                  iconColor: rawWash,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Flexible(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
-                        vertical: 4,
+                    boxShadow: [
+                      BoxShadow(
+                        color: tokens.shadowColor,
+                        blurRadius: 10,
+                        offset: const Offset(0, 3),
                       ),
-                      decoration: BoxDecoration(
-                        color: tokens.surface.withValues(
-                          alpha: tokens.isDark ? 0.65 : 0.82,
+                    ],
+                  ),
+                  child: ShopLogoCircle(
+                    size: logoSize,
+                    band: item.band,
+                    brand: brand,
+                    logoUrl: logoUrl,
+                    showBobaIcon: true,
+                    fill: homeLogoCircleFill(item.band?.label),
+                    iconColor: rawWash,
+                  ),
+                ),
+
+                // Smaller grade circle half-off the upper-right side
+                Positioned(
+                  top: -2,
+                  right: -5,
+                  child: Container(
+                    padding: const EdgeInsets.all(2.5),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: tokens.canvas,
+                      boxShadow: [
+                        BoxShadow(
+                          color: tokens.shadowColor,
+                          blurRadius: 4,
+                          offset: const Offset(0, 1),
                         ),
-                        borderRadius: BorderRadius.circular(AppRadii.chip),
-                        border: Border.all(color: tokens.borderColor),
-                      ),
-                      child: Text(
-                        visitCountCopy(context, item.visitCount),
-                        style: TextStyle(
-                          color: tokens.ink,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
+                      ],
+                    ),
+                    child: GradeOrDash(band: item.band, size: gradeSize),
+                  ),
+                ),
+
+                // Visit count pill tucked on the bottom-right
+                Positioned(
+                  bottom: -4,
+                  right: -6,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 2.5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: tokens.surface,
+                      borderRadius: BorderRadius.circular(AppRadii.chip),
+                      border: Border.all(color: tokens.borderColor),
+                      boxShadow: [
+                        BoxShadow(
+                          color: tokens.shadowColor,
+                          blurRadius: 5,
+                          offset: const Offset(0, 1.5),
                         ),
-                        overflow: TextOverflow.ellipsis,
+                      ],
+                    ),
+                    child: Text(
+                      visitCountCopy(context, item.visitCount),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: tokens.ink,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w700,
+                        height: 1.1,
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  GradeOrDash(band: item.band, size: 34),
-                ],
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

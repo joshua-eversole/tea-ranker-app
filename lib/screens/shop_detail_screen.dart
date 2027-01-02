@@ -227,103 +227,135 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
           child: SafeArea(
             child: Column(
               children: [
+                // Hero header + Shop Notes on the left, large Shop Logo spanning
+                // both on the right.
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 10, 16, 10),
+                  padding: const EdgeInsets.fromLTRB(12, 10, 16, 12),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Material(
-                        color: tokens.surface.withValues(
-                          alpha: tokens.isDark ? 0.65 : 0.82,
-                        ),
-                        shape: const CircleBorder(),
-                        clipBehavior: Clip.antiAlias,
-                        child: IconButton(
-                          onPressed: () {
-                            if (context.canPop()) {
-                              context.pop();
-                            } else {
-                              context.go('/');
-                            }
-                          },
-                          icon: Icon(
-                            Icons.arrow_back_rounded,
-                            color: tokens.ink,
-                            size: 20,
-                          ),
-                          constraints: const BoxConstraints(
-                            minWidth: 40,
-                            minHeight: 40,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            ShopNameText(
-                              shop: feed.shop,
-                              nameStyle: Theme.of(context).textTheme.titleMedium
-                                  ?.copyWith(fontWeight: FontWeight.w800),
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Material(
+                                  color: tokens.surface.withValues(
+                                    alpha: tokens.isDark ? 0.65 : 0.82,
+                                  ),
+                                  shape: const CircleBorder(),
+                                  clipBehavior: Clip.antiAlias,
+                                  child: IconButton(
+                                    onPressed: () {
+                                      if (context.canPop()) {
+                                        context.pop();
+                                      } else {
+                                        context.go('/');
+                                      }
+                                    },
+                                    icon: Icon(
+                                      Icons.arrow_back_rounded,
+                                      color: tokens.ink,
+                                      size: 20,
+                                    ),
+                                    constraints: const BoxConstraints(
+                                      minWidth: 38,
+                                      minHeight: 38,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      ShopNameText(
+                                        shop: feed.shop,
+                                        nameStyle: Theme.of(context)
+                                            .textTheme
+                                            .titleMedium
+                                            ?.copyWith(
+                                              fontWeight: FontWeight.w800,
+                                            ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        visitCountCopy(
+                                          context,
+                                          feed.visitCount,
+                                        ),
+                                        style: TextStyle(
+                                          color: tokens.muted,
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Material(
+                                  color: tokens.surface.withValues(
+                                    alpha: tokens.isDark ? 0.65 : 0.82,
+                                  ),
+                                  shape: const CircleBorder(),
+                                  clipBehavior: Clip.antiAlias,
+                                  child: IconButton(
+                                    tooltip: tr(
+                                      context,
+                                      (l) => l.editShop,
+                                      kEditShopTooltip,
+                                    ),
+                                    onPressed: () =>
+                                        _openChromeSheet(feed.shop),
+                                    icon: Icon(
+                                      Icons.edit_outlined,
+                                      color: tokens.ink,
+                                      size: 18,
+                                    ),
+                                    constraints: const BoxConstraints(
+                                      minWidth: 36,
+                                      minHeight: 36,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              visitCountCopy(context, feed.visitCount),
-                              style: TextStyle(
-                                color: tokens.muted,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
+                            const SizedBox(height: 10),
+                            Padding(
+                              padding: const EdgeInsets.only(left: 4),
+                              child: ShopNotesBlock(
+                                notes: feed.shop.notes,
+                                onTap: () => _editNotes(feed.shop),
                               ),
                             ),
                           ],
                         ),
                       ),
-                      const SizedBox(width: 6),
-                      Material(
-                        color: tokens.surface.withValues(
-                          alpha: tokens.isDark ? 0.65 : 0.82,
-                        ),
-                        shape: const CircleBorder(),
-                        clipBehavior: Clip.antiAlias,
-                        child: IconButton(
-                          tooltip: tr(
-                            context,
-                            (l) => l.editShop,
-                            kEditShopTooltip,
-                          ),
-                          onPressed: () => _openChromeSheet(feed.shop),
-                          icon: Icon(
-                            Icons.edit_outlined,
-                            color: tokens.ink,
-                            size: 19,
-                          ),
-                          constraints: const BoxConstraints(
-                            minWidth: 40,
-                            minHeight: 40,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 12),
                       Container(
-                        padding: const EdgeInsets.all(2.5),
+                        padding: const EdgeInsets.all(3.5),
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: tokens.surface.withValues(alpha: 0.88),
+                          color: tokens.surface.withValues(alpha: 0.9),
                           boxShadow: [
                             BoxShadow(
                               color: tokens.shadowColor,
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
+                              blurRadius: 12,
+                              offset: const Offset(0, 3),
                             ),
                           ],
                         ),
                         child: ShopLogoCircle(
-                          size: AppLayout.shopHeaderGradeSize,
+                          size: 104,
                           band: feed.band,
                           brand: brand,
                           logoUrl: widget.repo.publicLogoUrl(brand),
                           showGradeMark: true,
+                          onTap: () => _openChromeSheet(feed.shop),
                         ),
                       ),
                     ],
@@ -333,11 +365,6 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(16, 2, 16, 24),
                     children: [
-                      ShopNotesBlock(
-                        notes: feed.shop.notes,
-                        onTap: () => _editNotes(feed.shop),
-                      ),
-                      const SizedBox(height: 12),
                       for (final drink in drinks) ...[
                         DrinkVisitCard(
                           drink: drink,

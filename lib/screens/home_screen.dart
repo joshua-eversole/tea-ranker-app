@@ -339,6 +339,27 @@ class _HomeLoaded extends StatefulWidget {
 
 class _HomeLoadedState extends State<_HomeLoaded> {
   HomeShopSort _sort = HomeShopSort.recent;
+  final ScrollController _scrollController = ScrollController();
+  final ValueNotifier<double> _scrollOffset = ValueNotifier<double>(0);
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    _scrollOffset.value = _scrollController.offset;
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
+    _scrollOffset.dispose();
+    super.dispose();
+  }
 
   String? _latestDrinkForShop(String shopId) {
     for (final e in widget.data.entries) {
@@ -360,6 +381,7 @@ class _HomeLoadedState extends State<_HomeLoaded> {
         color: tokens.accent,
         backgroundColor: tokens.surface,
         child: ListView(
+          controller: _scrollController,
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
           children: [
@@ -460,7 +482,11 @@ class _HomeLoadedState extends State<_HomeLoaded> {
             const SizedBox(height: 12),
 
             if (layout == HomeFeedLayout.grid)
-              _HomeShopGrid(items: sorted, repo: widget.repo)
+              _HomeShopGrid(
+                items: sorted,
+                repo: widget.repo,
+                scrollOffset: _scrollOffset,
+              )
             else
               for (final item in sorted) ...[
                 _ShopCard(
@@ -567,36 +593,149 @@ class _SortPill extends StatelessWidget {
   }
 }
 
-class _HomeShopGrid extends StatelessWidget {
-  const _HomeShopGrid({required this.items, required this.repo});
+class _HomeShopGrid extends StatefulWidget {
+  const _HomeShopGrid({
+    required this.items,
+    required this.repo,
+    required this.scrollOffset,
+  });
 
   final List<ShopFeedItem> items;
   final TeaRepository repo;
+  final ValueNotifier<double> scrollOffset;
+
+  @override
+  State<_HomeShopGrid> createState() => _HomeShopGridState();
+}
+
+class _HomeShopGridState extends State<_HomeShopGrid> {
+  static const _columns = 3;
+  static const _rowGap = 14.0;
+  static const _colGap = 8.0;
+
+  int? _hoveredRow;
+  int? _scrollFocusedRow;
+  final List<GlobalKey> _rowKeys = [];
+
+  int get _rowCount => (widget.items.length / _columns).ceil();
+
+  @override
+  void initState() {
+    super.initState();
+    _syncRowKeys();
+    widget.scrollOffset.addListener(_updateScrollFocus);
+  }
+
+  @override
+  void didUpdateWidget(covariant _HomeShopGrid oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncRowKeys();
+    if (oldWidget.scrollOffset != widget.scrollOffset) {
+      oldWidget.scrollOffset.removeListener(_updateScrollFocus);
+      widget.scrollOffset.addListener(_updateScrollFocus);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.scrollOffset.removeListener(_updateScrollFocus);
+    super.dispose();
+  }
+
+  void _syncRowKeys() {
+    final needed = _rowCount;
+    while (_rowKeys.length < needed) {
+      _rowKeys.add(GlobalKey());
+    }
+    if (_rowKeys.length > needed) {
+      _rowKeys.removeRange(needed, _rowKeys.length);
+    }
+  }
+
+  void _updateScrollFocus() {
+    if (!mounted) return;
+    final offset = widget.scrollOffset.value;
+    if (offset <= 16) {
+      if (_scrollFocusedRow != null) {
+        setState(() => _scrollFocusedRow = null);
+      }
+      return;
+    }
+    final viewportHeight = MediaQuery.sizeOf(context).height;
+    final focalY = viewportHeight * 0.42;
+    int? bestRow;
+    var bestDistance = double.infinity;
+    for (var i = 0; i < _rowKeys.length; i++) {
+      final box = _rowKeys[i].currentContext?.findRenderObject() as RenderBox?;
+      if (box == null || !box.attached) continue;
+      final centerY = box.localToGlobal(Offset(0, box.size.height / 2)).dy;
+      final dist = (centerY - focalY).abs();
+      if (dist < bestDistance) {
+        bestDistance = dist;
+        bestRow = i;
+      }
+    }
+    if (bestRow != _scrollFocusedRow) {
+      setState(() => _scrollFocusedRow = bestRow);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        const gap = 12.0;
-        final tileWidth = (constraints.maxWidth - gap) / 2;
-        return Wrap(
-          spacing: gap,
-          runSpacing: 12,
+        final tileWidth =
+            (constraints.maxWidth - _colGap * (_columns - 1)) / _columns;
+        final logoSize = (tileWidth - 20).clamp(68.0, kHomeGridLogoSize);
+        final activeRow = _hoveredRow ?? _scrollFocusedRow;
+
+        return Column(
           children: [
-            for (final item in items)
-              SizedBox(width: tileWidth, child: _gridTile(context, item)),
+            for (var r = 0; r < _rowCount; r++) ...[
+              if (r > 0) const SizedBox(height: _rowGap),
+              MouseRegion(
+                onEnter: (_) => setState(() => _hoveredRow = r),
+                onExit: (_) {
+                  if (_hoveredRow == r) setState(() => _hoveredRow = null);
+                },
+                child: AnimatedScale(
+                  key: _rowKeys[r],
+                  scale: activeRow == r ? 1.07 : 1.0,
+                  duration: const Duration(milliseconds: 190),
+                  curve: Curves.easeOutCubic,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (var c = 0; c < _columns; c++) ...[
+                        if (c > 0) const SizedBox(width: _colGap),
+                        Expanded(
+                          child: _cellAt(
+                            context,
+                            r * _columns + c,
+                            logoSize,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ],
         );
       },
     );
   }
 
-  Widget _gridTile(BuildContext context, ShopFeedItem item) {
-    final brand = repo.brandFor(item.shop);
+  Widget _cellAt(BuildContext context, int index, double logoSize) {
+    if (index >= widget.items.length) return const SizedBox.shrink();
+    final item = widget.items[index];
+    final brand = widget.repo.brandFor(item.shop);
     return HomeShopGridTile(
       item: item,
       brand: brand,
-      logoUrl: repo.publicLogoUrl(brand),
+      logoUrl: widget.repo.publicLogoUrl(brand),
+      logoSize: logoSize,
       onTap: () => context.push('/shops/${item.shop.id}'),
     );
   }
