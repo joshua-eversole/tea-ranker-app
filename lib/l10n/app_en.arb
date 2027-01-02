@@ -232,5 +232,11 @@
   "loggerSectionToppings": "Toppings",
   "loggerSectionVerdict": "Verdict",
   "optionalTag": "Optional",
-  "today": "Today"
+  "today": "Today",
+  "homeCupsLabel": "Cups",
+  "homeShopsLabel": "Shops",
+  "homeAvgGradeLabel": "Avg grade",
+  "sortRecent": "Recent",
+  "sortTopRated": "Top rated",
+  "sortMostVisited": "Most visited"
 }

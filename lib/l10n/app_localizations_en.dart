@@ -657,4 +657,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get today => 'Today';
+
+  @override
+  String get homeCupsLabel => 'Cups';
+
+  @override
+  String get homeShopsLabel => 'Shops';
+
+  @override
+  String get homeAvgGradeLabel => 'Avg grade';
+
+  @override
+  String get sortRecent => 'Recent';
+
+  @override
+  String get sortTopRated => 'Top rated';
+
+  @override
+  String get sortMostVisited => 'Most visited';
 }

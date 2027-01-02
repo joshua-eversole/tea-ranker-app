@@ -641,6 +641,24 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get today => '今天';
+
+  @override
+  String get homeCupsLabel => '杯數';
+
+  @override
+  String get homeShopsLabel => '店家';
+
+  @override
+  String get homeAvgGradeLabel => '平均評分';
+
+  @override
+  String get sortRecent => '最近';
+
+  @override
+  String get sortTopRated => '最高分';
+
+  @override
+  String get sortMostVisited => '最常喝';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1280,4 +1298,22 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get today => '今天';
+
+  @override
+  String get homeCupsLabel => '杯數';
+
+  @override
+  String get homeShopsLabel => '店家';
+
+  @override
+  String get homeAvgGradeLabel => '平均評分';
+
+  @override
+  String get sortRecent => '最近';
+
+  @override
+  String get sortTopRated => '最高分';
+
+  @override
+  String get sortMostVisited => '最常喝';
 }

@@ -17,7 +17,7 @@ import '../widgets/topping_chip.dart';
 import '../widgets/topping_color_picker.dart';
 
 /// Hardcoded display; bump `v. 0.{n}` on every new release PR.
-const kAppDisplayVersion = 'v. 0.42';
+const kAppDisplayVersion = 'v. 0.43';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key, required this.repo});

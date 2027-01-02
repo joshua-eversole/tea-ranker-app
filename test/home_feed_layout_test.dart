@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tea_ranker/data/models.dart';
 import 'package:tea_ranker/data/shop_brands.dart';
+import 'package:tea_ranker/grading/grade.dart';
 import 'package:tea_ranker/screens/home_screen.dart';
 import 'package:tea_ranker/screens/map_screen.dart';
 import 'package:tea_ranker/theme/tokens.dart';
@@ -185,5 +186,77 @@ void main() {
       find.textContaining('Shop pins on a real map are next'),
       findsOneWidget,
     );
+  });
+
+  test('sortHomeShopFeed orders by recent, topRated, and mostVisited', () {
+    final a = ShopFeedItem(
+      shop: const ShopRow(id: 'a', name: 'A', userId: 'u', isUserAdded: false),
+      visitCount: 2,
+      averageGrade: 5.0,
+      lastLoggedAt: DateTime(2026, 12, 1),
+    );
+    final b = ShopFeedItem(
+      shop: const ShopRow(id: 'b', name: 'B', userId: 'u', isUserAdded: false),
+      visitCount: 10,
+      averageGrade: 3.5,
+      lastLoggedAt: DateTime(2026, 12, 5),
+    );
+    final c = ShopFeedItem(
+      shop: const ShopRow(id: 'c', name: 'C', userId: 'u', isUserAdded: false),
+      visitCount: 4,
+      averageGrade: 4.2,
+      lastLoggedAt: DateTime(2026, 12, 10),
+    );
+
+    expect(
+      sortHomeShopFeed([a, b, c], HomeShopSort.recent).map((e) => e.shop.id),
+      ['c', 'b', 'a'],
+    );
+    expect(
+      sortHomeShopFeed([a, b, c], HomeShopSort.topRated).map((e) => e.shop.id),
+      ['a', 'c', 'b'],
+    );
+    expect(
+      sortHomeShopFeed(
+        [a, b, c],
+        HomeShopSort.mostVisited,
+      ).map((e) => e.shop.id),
+      ['b', 'c', 'a'],
+    );
+  });
+
+  test('overallAverageBand computes diary average band and handles empty', () {
+    expect(overallAverageBand(const []), isNull);
+    final entries = [
+      DrinkEntryRow(
+        id: '1',
+        userId: 'u',
+        shopId: 's',
+        teaName: 'Tea',
+        drinkType: 'Tea-based',
+        sugarLevel: 30,
+        iceLevel: 30,
+        price: 50,
+        grade: 5,
+        overallGrade: 'S',
+        notes: null,
+        loggedAt: DateTime(2026, 12, 1),
+      ),
+      DrinkEntryRow(
+        id: '2',
+        userId: 'u',
+        shopId: 's',
+        teaName: 'Milk Tea',
+        drinkType: 'Milk-based',
+        sugarLevel: 30,
+        iceLevel: 30,
+        price: 60,
+        grade: 4,
+        overallGrade: 'A',
+        notes: null,
+        loggedAt: DateTime(2026, 12, 2),
+      ),
+    ];
+    expect(overallAverageBand(entries), AggregateBand.aPlus);
   });
 }

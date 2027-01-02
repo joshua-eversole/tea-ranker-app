@@ -29,13 +29,16 @@ Future<void> showDrinkVisitOverview({
   required VoidCallback onEdit,
   required Future<void> Function() onDelete,
 }) {
+  final tokens = TeaThemeTokens.of(context);
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: AppColors.cream,
-    barrierColor: AppColors.boba.withValues(alpha: 0.35),
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.card)),
+    backgroundColor: tokens.surface,
+    barrierColor: tokens.ink.withValues(alpha: 0.35),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(tokens.cardRadius),
+      ),
     ),
     builder: (context) {
       return DrinkVisitOverview(
@@ -73,6 +76,7 @@ class DrinkVisitOverview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = TeaThemeTokens.of(context);
     final letter = drink.letter?.letter ?? '—';
     final notes = drink.notes?.trim();
     final shop = drink.shop == null
@@ -94,7 +98,7 @@ class DrinkVisitOverview extends StatelessWidget {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: AppColors.seed,
+                      color: tokens.borderColor,
                       borderRadius: BorderRadius.circular(99),
                     ),
                   ),
@@ -148,19 +152,19 @@ class DrinkVisitOverview extends StatelessWidget {
                           children: [
                             TextSpan(
                               text: drink.teaName,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontWeight: FontWeight.w700,
                                 fontSize: 18,
-                                color: AppColors.boba,
+                                color: tokens.ink,
                               ),
                             ),
                             if (shop.isNotEmpty)
                               TextSpan(
                                 text: ' @ $shop',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontWeight: FontWeight.w400,
                                   fontSize: 16,
-                                  color: AppColors.chocolate,
+                                  color: tokens.muted,
                                 ),
                               ),
                           ],
@@ -201,10 +205,19 @@ class DrinkVisitOverview extends StatelessWidget {
               ),
             ],
             if (notes != null && notes.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Text(
-                notes,
-                style: const TextStyle(color: AppColors.chocolate, height: 1.3),
+              const SizedBox(height: 14),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: tokens.surfaceAlt,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: tokens.borderColor),
+                ),
+                child: Text(
+                  notes,
+                  style: TextStyle(color: tokens.ink, height: 1.35),
+                ),
               ),
             ],
           ],
