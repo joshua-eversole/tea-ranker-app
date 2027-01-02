@@ -228,54 +228,110 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
             child: Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(4, 8, 16, 0),
+                  padding: const EdgeInsets.fromLTRB(12, 10, 16, 10),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      IconButton(
-                        onPressed: () {
-                          if (context.canPop()) {
-                            context.pop();
-                          } else {
-                            context.go('/');
-                          }
-                        },
-                        icon: const Icon(Icons.arrow_back),
-                      ),
-                      Expanded(child: ShopNameText(shop: feed.shop)),
-                      SizedBox(
-                        width: AppLayout.minTap,
-                        height: AppLayout.minTap,
+                      Material(
+                        color: tokens.surface.withValues(
+                          alpha: tokens.isDark ? 0.65 : 0.82,
+                        ),
+                        shape: const CircleBorder(),
+                        clipBehavior: Clip.antiAlias,
                         child: IconButton(
-                          padding: EdgeInsets.zero,
-                          tooltip: tr(context, (l) => l.editShop, kEditShopTooltip),
-                          onPressed: () => _openChromeSheet(feed.shop),
-                          icon: const Icon(Icons.edit_outlined),
+                          onPressed: () {
+                            if (context.canPop()) {
+                              context.pop();
+                            } else {
+                              context.go('/');
+                            }
+                          },
+                          icon: Icon(
+                            Icons.arrow_back_rounded,
+                            color: tokens.ink,
+                            size: 20,
+                          ),
+                          constraints: const BoxConstraints(
+                            minWidth: 40,
+                            minHeight: 40,
+                          ),
                         ),
                       ),
-                      ShopLogoCircle(
-                        size: AppLayout.shopHeaderGradeSize,
-                        band: feed.band,
-                        brand: brand,
-                        logoUrl: widget.repo.publicLogoUrl(brand),
-                        showGradeMark: true,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            ShopNameText(
+                              shop: feed.shop,
+                              nameStyle: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(fontWeight: FontWeight.w800),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              visitCountCopy(context, feed.visitCount),
+                              style: TextStyle(
+                                color: tokens.muted,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Material(
+                        color: tokens.surface.withValues(
+                          alpha: tokens.isDark ? 0.65 : 0.82,
+                        ),
+                        shape: const CircleBorder(),
+                        clipBehavior: Clip.antiAlias,
+                        child: IconButton(
+                          tooltip: tr(
+                            context,
+                            (l) => l.editShop,
+                            kEditShopTooltip,
+                          ),
+                          onPressed: () => _openChromeSheet(feed.shop),
+                          icon: Icon(
+                            Icons.edit_outlined,
+                            color: tokens.ink,
+                            size: 19,
+                          ),
+                          constraints: const BoxConstraints(
+                            minWidth: 40,
+                            minHeight: 40,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Container(
+                        padding: const EdgeInsets.all(2.5),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: tokens.surface.withValues(alpha: 0.88),
+                          boxShadow: [
+                            BoxShadow(
+                              color: tokens.shadowColor,
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: ShopLogoCircle(
+                          size: AppLayout.shopHeaderGradeSize,
+                          band: feed.band,
+                          brand: brand,
+                          logoUrl: widget.repo.publicLogoUrl(brand),
+                          showGradeMark: true,
+                        ),
                       ),
                     ],
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.only(left: 16, bottom: 8),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      visitCountCopy(context, feed.visitCount),
-                      style: TextStyle(color: tokens.muted),
-                    ),
-                  ),
-                ),
                 Expanded(
                   child: ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                    padding: const EdgeInsets.fromLTRB(16, 2, 16, 24),
                     children: [
                       ShopNotesBlock(
                         notes: feed.shop.notes,
@@ -288,7 +344,7 @@ class _ShopDetailScreenState extends State<ShopDetailScreen> {
                           onEdit: () => _editVisit(drink),
                           onDelete: () => _deleteVisit(drink),
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 8),
                       ],
                     ],
                   ),
@@ -310,27 +366,47 @@ class ShopNotesBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = TeaThemeTokens.of(context);
     final text = notes?.trim();
     final empty = text == null || text.isEmpty;
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(14),
+      side: BorderSide(color: tokens.borderColor),
+    );
     return Material(
-      color: Colors.transparent,
+      color: tokens.surface.withValues(alpha: tokens.isDark ? 0.55 : 0.72),
+      shape: shape,
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        customBorder: shape,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: AppLayout.minTap),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
-            child: Text(
-              empty
-                  ? tr(context, (l) => l.addShopNotes, kAddShopNotesHint)
-                  : text,
-              style: TextStyle(
-                color: TeaThemeTokens.of(context).muted,
-                fontSize: 13,
-                fontStyle: empty ? FontStyle.italic : FontStyle.normal,
-                height: 1.3,
-              ),
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.edit_note_rounded,
+                  size: 18,
+                  color: tokens.muted,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    empty
+                        ? tr(context, (l) => l.addShopNotes, kAddShopNotesHint)
+                        : text,
+                    style: TextStyle(
+                      color: tokens.muted,
+                      fontSize: 13,
+                      fontStyle: empty ? FontStyle.italic : FontStyle.normal,
+                      height: 1.3,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -364,7 +440,10 @@ class DrinkVisitCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = TeaThemeTokens.of(context);
     final letter = drink.letter?.letter ?? '—';
+    final hasRightColumn =
+        drink.companions.isNotEmpty || drink.toppings.isNotEmpty;
     return ClipRRect(
       borderRadius: BorderRadius.circular(AppRadii.card),
       clipBehavior: Clip.antiAlias,
@@ -394,50 +473,70 @@ class DrinkVisitCard extends StatelessWidget {
           },
           onLongPress: onEdit,
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 if (drink.letter != null)
-                  GradeCircle(mark: letter, size: AppLayout.historyGradeSize)
+                  GradeCircle(mark: letter, size: 40)
                 else
-                  const GradeOrDash(
-                    band: null,
-                    size: AppLayout.historyGradeSize,
-                  ),
-                const SizedBox(width: 12),
+                  const GradeOrDash(band: null, size: 40),
+                const SizedBox(width: 11),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         drink.teaName,
-                        style: const TextStyle(fontWeight: FontWeight.w600),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 15,
+                          color: tokens.ink,
+                          height: 1.2,
+                        ),
                       ),
                       TeaTypeVisitLine(drink: drink),
-                      const SizedBox(height: 8),
-                      DrinkVisitFacts(drink: drink),
-                      if (drink.companions.isNotEmpty)
-                        WithCompanionsLine(
-                          companions: drink.companions,
-                          onTapLinked: (c) => context.push(
-                            '/social/friends/${c.userId}/drinks/${c.peerDrinkId}',
-                          ),
-                        ),
-                      if (drink.toppings.isNotEmpty) ...[
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
-                          children: [
-                            for (final t in drink.toppings)
-                              ToppingChip.fromRow(t, compact: true),
-                          ],
-                        ),
-                      ],
+                      const SizedBox(height: 4),
+                      DrinkVisitFacts(drink: drink, compact: true),
                     ],
                   ),
                 ),
+                if (hasRightColumn) ...[
+                  const SizedBox(width: 8),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 132),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        if (drink.companions.isNotEmpty)
+                          WithCompanionsLine(
+                            companions: drink.companions,
+                            compact: true,
+                            alignment: WrapAlignment.end,
+                            onTapLinked: (c) => context.push(
+                              '/social/friends/${c.userId}/drinks/${c.peerDrinkId}',
+                            ),
+                          ),
+                        if (drink.companions.isNotEmpty &&
+                            drink.toppings.isNotEmpty)
+                          const SizedBox(height: 4),
+                        if (drink.toppings.isNotEmpty)
+                          Wrap(
+                            alignment: WrapAlignment.end,
+                            spacing: 4,
+                            runSpacing: 4,
+                            children: [
+                              for (final t in drink.toppings)
+                                ToppingChip.fromRow(t, compact: true),
+                            ],
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

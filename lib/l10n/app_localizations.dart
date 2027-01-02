@@ -1286,6 +1286,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Today'**
   String get today;
+
+  /// No description provided for @homeCupsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cups'**
+  String get homeCupsLabel;
+
+  /// No description provided for @homeShopsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Shops'**
+  String get homeShopsLabel;
+
+  /// No description provided for @homeAvgGradeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg grade'**
+  String get homeAvgGradeLabel;
+
+  /// No description provided for @sortRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get sortRecent;
+
+  /// No description provided for @sortTopRated.
+  ///
+  /// In en, this message translates to:
+  /// **'Top rated'**
+  String get sortTopRated;
+
+  /// No description provided for @sortMostVisited.
+  ///
+  /// In en, this message translates to:
+  /// **'Most visited'**
+  String get sortMostVisited;
 }
 
 class _AppLocalizationsDelegate

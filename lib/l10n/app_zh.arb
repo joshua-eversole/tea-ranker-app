@@ -197,5 +197,11 @@
   "loggerSectionToppings": "配料",
   "loggerSectionVerdict": "評分",
   "optionalTag": "選填",
-  "today": "今天"
+  "today": "今天",
+  "homeCupsLabel": "杯數",
+  "homeShopsLabel": "店家",
+  "homeAvgGradeLabel": "平均評分",
+  "sortRecent": "最近",
+  "sortTopRated": "最高分",
+  "sortMostVisited": "最常喝"
 }
